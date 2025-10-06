@@ -1,7 +1,7 @@
 .orion-login-panel {
   position: absolute;
-  left: 17%;
-  top: 53%;
+  left: 165px;
+  top: 265px;
   width: 220px;
   display: flex;
   flex-direction: column;
@@ -9,46 +9,111 @@
   background: transparent;
   z-index: 10;
   pointer-events: auto;
+  font-family: "Orbitron", "Roboto", sans-serif;
 }
 
 .orion-login-title {
   color: #19f5a3;
-  font-size: 1.3rem;
-  font-family: "Orbitron", "Roboto", sans-serif;
-  margin-bottom: 10px;
-  text-shadow: 0 0 10px #19f5a3;
+  font-size: 1.15rem;
+  margin-bottom: 13px;
+  text-shadow: 0 0 9px #19f5a3;
   letter-spacing: 2px;
+  font-family: inherit;
+  font-weight: 700;
 }
 
 .orion-login-input {
-  width: 90%;
-  padding: 7px 10px;
+  width: 210px;
+  height: 38px;
+  padding: 0 15px;
   margin-bottom: 15px;
-  font-size: 1.15rem;
+  font-size: 1.05rem;
   background: transparent;
   border: 2px solid #19f5a3;
   border-radius: 8px;
   color: #19f5a3;
   outline: none;
-  text-align: center;
-  box-shadow: 0 0 8px #19f5a3;
+  text-align: left;
+  box-shadow: 0 0 12px #19f5a3;
+  transition: box-shadow 0.2s, border-color 0.2s;
+  font-family: inherit;
+
+  &::placeholder {
+    color: #19f5a3b7;
+    text-shadow: 0 0 6px #19f5a3;
+    letter-spacing: 1px;
+    font-family: inherit;
+  }
+
+  &:focus {
+    border-color: #0fffc7;
+    box-shadow: 0 0 22px #19f5a3;
+  }
 }
 
 .orion-login-btn {
-  width: 90%;
-  padding: 7px 0;
-  font-size: 1.1rem;
+  width: 210px;
+  height: 38px;
+  margin-top: 8px;
+  font-size: 1.12rem;
   font-family: inherit;
   background: transparent;
   border: 2px solid #19f5a3;
   border-radius: 8px;
   color: #19f5a3;
   cursor: pointer;
-  box-shadow: 0 0 8px #19f5a3;
+  box-shadow: 0 0 12px #19f5a3;
   transition: background 0.2s, color 0.2s;
 
-  &:hover {
+  &:hover:enabled {
     background: #19f5a3;
     color: #011a13;
+  }
+  &:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+    box-shadow: none;
+    border-color: #19f5a3;
+  }
+}
+
+// Succès : centré verticalement avec position absolue
+.orion-success-box {
+  position: absolute;
+  left: 0;
+  top: 60px; // Ajuste cette valeur pour être au milieu de ta zone login
+  width: 210px;
+  height: 38px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  border: 2px solid #19f5a3;
+  border-radius: 8px;
+  box-shadow: 0 0 12px #19f5a3, 0 0 0 2px #19f5a3 inset;
+  background: transparent;
+  animation: glowSuccess 0.7s ease-in;
+  z-index: 12;
+}
+
+.orion-success-text {
+  color: #19f5a3;
+  font-size: 1.3rem;
+  font-family: "Orbitron", "Roboto", sans-serif;
+  letter-spacing: 2px;
+  text-shadow: 0 0 12px #19f5a3, 0 0 20px #19f5a3;
+  text-align: center;
+  width: 100%;
+  font-weight: 700;
+  line-height: 38px;
+}
+
+@keyframes glowSuccess {
+  0% {
+    box-shadow: 0 0 0px #19f5a3, 0 0 0px #19f5a3 inset;
+    opacity: 0.5;
+  }
+  100% {
+    box-shadow: 0 0 12px #19f5a3, 0 0 0 2px #19f5a3 inset;
+    opacity: 1;
   }
 }

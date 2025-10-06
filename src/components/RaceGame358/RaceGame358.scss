@@ -96,24 +96,183 @@
 
     .race-car-track {
       position: relative;
-      height: 70px; // Agrandi pour accommoder les grandes images
+      height: 70px;
       width: 100%;
     }
 
     .race-car-img {
       position: absolute;
-      top: 4px;
-      width: 150px;
+      top: 34px;
+      left: -60px;
+      width: 110px;
       transition: left 0.6s cubic-bezier(0.4, 0, 0.2, 1);
       pointer-events: none;
       z-index: 2;
+      display: flex;
+      align-items: center;
+      position: absolute;
 
       .car-image {
         width: 100%;
         height: 100%;
         object-fit: contain;
         display: block;
+        background-color: #161616;
       }
+
+      .car-flame {
+        position: absolute;
+        left: -40px;
+        top: 50%;
+        transform: translateY(-50%);
+        width: 38px;
+        height: 22px;
+        opacity: 0;
+        pointer-events: none;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        transition: opacity 0.1s;
+
+        .flame-inner {
+          width: 100%;
+          height: 100%;
+          border-radius: 40% 60% 60% 40% / 50% 50% 50% 50%;
+          background: radial-gradient(
+            ellipse at 60% 60%,
+            #fff6e6 15%,
+            #ffd966 25%,
+            #ff9900 60%,
+            #ff6a00 90%,
+            rgba(255, 80, 0, 0.7) 100%
+          );
+          box-shadow: 0 0 12px 6px #ffb30077, 0 0 16px 12px #ff7b0077;
+          opacity: 0.8;
+          animation: flame-inner-flicker 0.45s linear;
+        }
+        .flame-glow {
+          position: absolute;
+          left: 7px;
+          top: 4px;
+          width: 18px;
+          height: 10px;
+          border-radius: 50%;
+          background: radial-gradient(
+            ellipse at 55% 50%,
+            #ff8c00 20%,
+            #ffb30033 100%
+          );
+          filter: blur(2.4px);
+          opacity: 0.55;
+          animation: flame-glow-flicker 0.45s linear;
+        }
+
+        &.active {
+          opacity: 1;
+          animation: flame-move 0.45s linear;
+        }
+      }
+
+      /* Animation +X flottant */
+      .floating-score {
+        position: absolute;
+        left: 50%;
+        top: -30px;
+        transform: translateX(-50%);
+        font-size: 1.5rem;
+        font-weight: bold;
+        color: #ffd700;
+        text-shadow: 0 0 8px #ff9800, 0 0 2px #fff;
+        opacity: 0;
+        animation: floatScore 0.85s cubic-bezier(0.23, 1, 0.32, 1) forwards;
+        pointer-events: none;
+        z-index: 2;
+      }
+      @keyframes floatScore {
+        0% {
+          opacity: 0;
+          transform: translateX(-50%) translateY(10px) scale(0.8);
+        }
+        15% {
+          opacity: 1;
+          transform: translateX(-50%) translateY(-10px) scale(1.1);
+        }
+        80% {
+          opacity: 1;
+          transform: translateX(-50%) translateY(-40px) scale(1);
+        }
+        100% {
+          opacity: 0;
+          transform: translateX(-50%) translateY(-60px) scale(0.9);
+        }
+      }
+    }
+  }
+
+  @keyframes flame-move {
+    0% {
+      opacity: 1;
+      left: -40px;
+      filter: blur(1.2px) brightness(1.1);
+      transform: translateY(-50%) scale(1) rotate(-2deg);
+    }
+    65% {
+      opacity: 1;
+      left: -52px;
+      filter: blur(2.5px) brightness(1.1);
+      transform: translateY(-50%) scale(1.12) rotate(2deg);
+    }
+    100% {
+      opacity: 0;
+      left: -70px;
+      filter: blur(7px) brightness(0.7);
+      transform: translateY(-50%) scale(1.19) rotate(-3deg);
+    }
+  }
+
+  @keyframes flame-inner-flicker {
+    0% {
+      opacity: 0.82;
+      filter: blur(1.1px);
+    }
+    18% {
+      opacity: 0.75;
+      filter: blur(2.2px);
+    }
+    31% {
+      opacity: 0.91;
+      filter: blur(1.2px);
+    }
+    49% {
+      opacity: 0.77;
+      filter: blur(2.1px);
+    }
+    71% {
+      opacity: 0.89;
+      filter: blur(1.5px);
+    }
+    100% {
+      opacity: 0.82;
+      filter: blur(1.1px);
+    }
+  }
+
+  @keyframes flame-glow-flicker {
+    0% {
+      opacity: 0.58;
+    }
+    23% {
+      opacity: 0.46;
+    }
+    41% {
+      opacity: 0.61;
+    }
+    59% {
+      opacity: 0.45;
+    }
+    100% {
+      opacity: 0.58;
     }
   }
 

@@ -15,8 +15,19 @@ const RaceGame358 = ({ chapterData, navigate }) => {
   const [isRolling, setIsRolling] = useState(false);
   const [raceFinished, setRaceFinished] = useState(false);
 
+  // Flamme effet
+  const [showJaguarFlame, setShowJaguarFlame] = useState(false);
+  const [showInterceptorFlame, setShowInterceptorFlame] = useState(false);
+
   // Ajout du ref pour le son
   const motorCarAudioRef = useRef(null);
+
+  // Effet +X flottant
+  const [floatingScore, setFloatingScore] = useState({
+    value: null,
+    vehicle: null,
+    key: 0,
+  });
 
   const currentVehicle = raceStep % 2 === 0 ? "Jaguar Type-E" : "Interceptor";
 
@@ -69,34 +80,53 @@ const RaceGame358 = ({ chapterData, navigate }) => {
   const handleRaceRoll = (score) => {
     setIsRolling(false);
     if (raceFinished) return;
-    // Joue le son ici
     playMotorCarSound();
 
+    const floatingKey = Date.now();
+
     if (raceStep % 2 === 0) {
+      setShowJaguarFlame(true);
+      setTimeout(() => setShowJaguarFlame(false), 550);
       const newScore = jaguarScore + score;
       setJaguarScore(newScore);
       setRaceLog((prevLog) => [
         ...prevLog,
         `Jaguar Type-E : +${score} (total ${newScore})`,
       ]);
+      setFloatingScore({
+        value: `+${score}`,
+        vehicle: "jaguar",
+        key: floatingKey,
+      });
     } else {
+      setShowInterceptorFlame(true);
+      setTimeout(() => setShowInterceptorFlame(false), 550);
       const newScore = interceptorScore + score;
       setInterceptorScore(newScore);
       setRaceLog((prevLog) => [
         ...prevLog,
         `Interceptor : +${score} (total ${newScore})`,
       ]);
+      setFloatingScore({
+        value: `+${score}`,
+        vehicle: "interceptor",
+        key: floatingKey,
+      });
     }
     setRaceStep((prev) => prev + 1);
+
+    setTimeout(
+      () => setFloatingScore({ value: null, vehicle: null, key: floatingKey }),
+      850
+    );
   };
 
-  // Calcule la position left (%) de l'icône voiture
+  // La voiture reste SOUS la barre, dimensions conservées
   const carLeft = (score) =>
     `calc(${Math.min((score / MAX_SCORE) * 100, 100)}% - 20px)`;
 
   return (
     <section className="race-game358">
-      {/* Balise audio cachée */}
       <audio
         ref={motorCarAudioRef}
         src={motorCarSound}
@@ -111,7 +141,6 @@ const RaceGame358 = ({ chapterData, navigate }) => {
       <p>
         Lancez le dé pour la <strong>{currentVehicle}</strong>.
       </p>
-      {/* PROGRESS BARS + VOITURES */}
       <div className="race-progress-bars">
         {/* Jaguar */}
         <div className="race-progress-row">
@@ -131,6 +160,15 @@ const RaceGame358 = ({ chapterData, navigate }) => {
                 className="race-car-img jaguar"
                 style={{ left: carLeft(jaguarScore) }}
               >
+                <div className={`car-flame ${showJaguarFlame ? "active" : ""}`}>
+                  <div className="flame-inner" />
+                  <div className="flame-glow" />
+                </div>
+                {floatingScore.value && floatingScore.vehicle === "jaguar" && (
+                  <span key={floatingScore.key} className="floating-score">
+                    {floatingScore.value}
+                  </span>
+                )}
                 <img
                   src={jaguarImg}
                   alt="Jaguar Type-E"
@@ -161,6 +199,20 @@ const RaceGame358 = ({ chapterData, navigate }) => {
                 className="race-car-img interceptor"
                 style={{ left: carLeft(interceptorScore) }}
               >
+                <div
+                  className={`car-flame ${
+                    showInterceptorFlame ? "active" : ""
+                  }`}
+                >
+                  <div className="flame-inner" />
+                  <div className="flame-glow" />
+                </div>
+                {floatingScore.value &&
+                  floatingScore.vehicle === "interceptor" && (
+                    <span key={floatingScore.key} className="floating-score">
+                      {floatingScore.value}
+                    </span>
+                  )}
                 <img
                   src={interceptorImg}
                   alt="Interceptor"
@@ -171,7 +223,6 @@ const RaceGame358 = ({ chapterData, navigate }) => {
           </div>
         </div>
       </div>
-      {/* END PROGRESS BARS */}
 
       {!raceFinished && (
         <div className="dice-roll-container">

@@ -4,6 +4,6 @@
   "text": "Tout compte fait, l'énigme n'était qu'un jeu d'enfant. Dans un cliqueti la porte se dévérouillée. Vous n'avez qu'une hâte : entrer dans le bunker pour voir ce qu'il contient d'intéressant.",
   "image": "/images/chapter430.webp",
   "choices": [
-    { "label": "Vous entrez dans le bunker...", "next": "432" }
+    { "label": "Vous entrez dans le bunker...", "next": "435" }
   ]
 }

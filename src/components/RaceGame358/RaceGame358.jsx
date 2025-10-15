@@ -19,15 +19,14 @@ const RaceGame358 = ({ chapterData, navigate }) => {
   const [showJaguarFlame, setShowJaguarFlame] = useState(false);
   const [showInterceptorFlame, setShowInterceptorFlame] = useState(false);
 
-  // Ajout du ref pour le son
-  const motorCarAudioRef = useRef(null);
-
   // Effet +X flottant
   const [floatingScore, setFloatingScore] = useState({
     value: null,
     vehicle: null,
     key: 0,
   });
+
+  const motorCarAudioRef = useRef(null);
 
   const currentVehicle = raceStep % 2 === 0 ? "Jaguar Type-E" : "Interceptor";
 
@@ -46,7 +45,6 @@ const RaceGame358 = ({ chapterData, navigate }) => {
         } else {
           winner = "Interceptor";
         }
-
         if (winner === "Jaguar") {
           const loseChoice = chapterData.choices.find((c) =>
             c.label.toLowerCase().includes("perd")
@@ -69,10 +67,9 @@ const RaceGame358 = ({ chapterData, navigate }) => {
     raceStep,
   ]);
 
-  // Joue le son à chaque lancement du dé
   const playMotorCarSound = () => {
     if (motorCarAudioRef.current) {
-      motorCarAudioRef.current.currentTime = 0; // Reset pour rejouer
+      motorCarAudioRef.current.currentTime = 0;
       motorCarAudioRef.current.play();
     }
   };
@@ -91,7 +88,9 @@ const RaceGame358 = ({ chapterData, navigate }) => {
       setJaguarScore(newScore);
       setRaceLog((prevLog) => [
         ...prevLog,
-        `Jaguar Type-E : +${score} (total ${newScore})`,
+        `Jaguar Type-E : +${score} (total ${
+          newScore > MAX_SCORE ? MAX_SCORE : newScore
+        })`,
       ]);
       setFloatingScore({
         value: `+${score}`,
@@ -105,7 +104,9 @@ const RaceGame358 = ({ chapterData, navigate }) => {
       setInterceptorScore(newScore);
       setRaceLog((prevLog) => [
         ...prevLog,
-        `Interceptor : +${score} (total ${newScore})`,
+        `Interceptor : +${score} (total ${
+          newScore > MAX_SCORE ? MAX_SCORE : newScore
+        })`,
       ]);
       setFloatingScore({
         value: `+${score}`,
@@ -121,9 +122,36 @@ const RaceGame358 = ({ chapterData, navigate }) => {
     );
   };
 
-  // La voiture reste SOUS la barre, dimensions conservées
-  const carLeft = (score) =>
-    `calc(${Math.min((score / MAX_SCORE) * 100, 100)}% - 20px)`;
+  // Position du véhicule sur la barre (centre aligné sur la barre)
+  const carLeft = (score) => {
+    const cappedScore = Math.min(score, MAX_SCORE);
+    const percent = cappedScore / MAX_SCORE;
+    const MAX_PERCENT = 1.0; // 100% max
+    const effectivePercent = percent * MAX_PERCENT;
+    // On veut que l'ARRIERE de la voiture soit aligné sur la barre
+    // Si la voiture fait 110px de large, l'arrière c'est left (donc pas de offset)
+    // Mais pour ne pas dépasser, on limite à 100% - carWidth/barWidth
+    return `calc(${effectivePercent * 100}% - 110px)`; // 110px = largeur de la voiture
+  };
+
+  // Position du score : il suit l'arrière du véhicule (donc left = carLeft(score))
+  const scoreStyle = (score) => ({
+    left: carLeft(score),
+    top: "0px",
+    position: "absolute",
+    zIndex: 3,
+    fontWeight: "bold",
+    color: "#fff",
+    textShadow: "0 2px 8px #000",
+    fontSize: "1.05rem",
+    whiteSpace: "nowrap",
+    pointerEvents: "none",
+    transition: "left 0.6s cubic-bezier(0.4,0,0.2,1)",
+  });
+
+  // Largeur de la barre
+  const barWidth = (score) =>
+    `${(Math.min(score, MAX_SCORE) / MAX_SCORE) * 100}%`;
 
   return (
     <section className="race-game358">
@@ -150,10 +178,12 @@ const RaceGame358 = ({ chapterData, navigate }) => {
               <div
                 className="race-bar-inner jaguar"
                 style={{
-                  width: `${Math.min((jaguarScore / MAX_SCORE) * 100, 100)}%`,
+                  width: barWidth(jaguarScore),
                 }}
               />
-              <span className="race-bar-score">{jaguarScore}</span>
+              <span className="race-bar-score" style={scoreStyle(jaguarScore)}>
+                {jaguarScore > MAX_SCORE ? MAX_SCORE : jaguarScore}
+              </span>
             </div>
             <div className="race-car-track">
               <div
@@ -186,13 +216,15 @@ const RaceGame358 = ({ chapterData, navigate }) => {
               <div
                 className="race-bar-inner interceptor"
                 style={{
-                  width: `${Math.min(
-                    (interceptorScore / MAX_SCORE) * 100,
-                    100
-                  )}%`,
+                  width: barWidth(interceptorScore),
                 }}
               />
-              <span className="race-bar-score">{interceptorScore}</span>
+              <span
+                className="race-bar-score"
+                style={scoreStyle(interceptorScore)}
+              >
+                {interceptorScore > MAX_SCORE ? MAX_SCORE : interceptorScore}
+              </span>
             </div>
             <div className="race-car-track">
               <div
@@ -242,7 +274,9 @@ const RaceGame358 = ({ chapterData, navigate }) => {
                 <span className="vehicule-name">{match[1]}</span>
                 {" : "}
                 {match[2]}
-                <span className="vehicule-total">(total {match[3]})</span>
+                <span className="vehicule-total">
+                  (total {match[3] > MAX_SCORE ? MAX_SCORE : match[3]})
+                </span>
               </li>
             );
           }
@@ -251,9 +285,13 @@ const RaceGame358 = ({ chapterData, navigate }) => {
       </ul>
       <p className="score-summary">
         <span className="vehicule-name">Jaguar Type-E</span> :{" "}
-        <span className="vehicule-score">{jaguarScore}</span> /{" "}
-        <span className="vehicule-name">Interceptor</span> :{" "}
-        <span className="vehicule-score">{interceptorScore}</span>
+        <span className="vehicule-score">
+          {jaguarScore > MAX_SCORE ? MAX_SCORE : jaguarScore}
+        </span>{" "}
+        / <span className="vehicule-name">Interceptor</span> :{" "}
+        <span className="vehicule-score">
+          {interceptorScore > MAX_SCORE ? MAX_SCORE : interceptorScore}
+        </span>
       </p>
       {raceFinished && (
         <div className="race-result">

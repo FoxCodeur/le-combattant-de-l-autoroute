@@ -66,6 +66,7 @@
       margin-bottom: 0.2rem;
       display: flex;
       align-items: center;
+      width: 100%;
     }
 
     .race-bar-inner {
@@ -103,14 +104,12 @@
     .race-car-img {
       position: absolute;
       top: 34px;
-      left: -60px;
       width: 110px;
       transition: left 0.6s cubic-bezier(0.4, 0, 0.2, 1);
       pointer-events: none;
       z-index: 2;
       display: flex;
       align-items: center;
-      position: absolute;
 
       .car-image {
         width: 100%;
@@ -174,7 +173,6 @@
         }
       }
 
-      /* Animation +X flottant */
       .floating-score {
         position: absolute;
         left: 50%;

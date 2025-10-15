@@ -6,6 +6,6 @@
   "choices": [
     { "label": "Vous inspectez la porte...", "next": "425" },
     { "label": "Le rouleau de papier...", "next": "422" },
-    { "label": "Vous retournez à l'exterieur pour dormir dans le camion...", "next": "218" }
+    { "label": "Vous retournez a l'exterieur pour dormir dans le camion...", "next": "218" }
   ]
 }

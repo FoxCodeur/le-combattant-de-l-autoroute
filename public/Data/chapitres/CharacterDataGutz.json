@@ -19,7 +19,8 @@
     "gilet_Pare_Balles": 0,
     "arbalete": 0,
     "coup_De_Poing_Americain": 1,
-    "magnum_Taurus": 0
+    "magnum_Taurus": 0,
+    "id_card": 0
   },
   "interceptor": {
     "puissance_De_Feu": 10,

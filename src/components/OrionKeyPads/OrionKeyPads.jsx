@@ -60,7 +60,7 @@ const OrionKeypad = ({ onSuccess }) => {
         if (typeof onSuccess === "function") onSuccess();
       };
     } else {
-      // Sécurité : si l’audio ne marche pas, on redirige quand même
+      // Sécurité : si l’audio ne marche pas, on redirige quand même
       if (typeof onSuccess === "function") onSuccess();
     }
   };
@@ -92,7 +92,7 @@ const OrionKeypad = ({ onSuccess }) => {
           playSuccessSoundAndThenRedirect();
         }
 
-        // Si code incorrect : reset après délai
+        // Si code incorrect : reset après délai
         if (!isGood) {
           redirectTimeoutRef.current = setTimeout(() => {
             setEnterActive(false);

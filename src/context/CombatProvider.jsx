@@ -14,7 +14,6 @@ function getInitialEnemies(ennemis) {
 const CombatProvider = ({
   children,
   combatData,
-  playerStats,
   setPlayerStats,
   onCombatEnd,
 }) => {

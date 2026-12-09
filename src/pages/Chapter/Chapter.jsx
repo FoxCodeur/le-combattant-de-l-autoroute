@@ -4,6 +4,7 @@ import renderFormattedText from "../../utils/renderFormattedText";
 import ChapterContext from "../../context/ChapterContext";
 import StatNotificationContext from "../../context/StatNotificationContext";
 import applyNarrativeModifiers from "../../utils/applyNarrativeModifiers";
+import { isChoiceAvailable } from "../../utils/choiceConditions";
 import DiceRoll from "../../components/DiceRoll/DiceRoll";
 import CharacterSheetButton from "../../components/CharacterSheetButton/CharacterSheetButton";
 import Modal from "../../components/Modal/Modal";
@@ -198,7 +199,6 @@ const Chapter = () => {
         }
       }
     }
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [chapterData, characterData, setCharacterData, id, addNotifications]);
 
   const handleDiceResult = (total) => {
@@ -309,75 +309,6 @@ const Chapter = () => {
     }
 
     navigate(`/chapitre/${choice.next}`);
-  };
-
-  const isChoiceAvailable = (choice) => {
-    if (!choice.condition) return true;
-
-    if (choice.condition.stat) {
-      const statName = choice.condition.stat;
-      const stats = characterData?.caractéristiques ?? characterData ?? {};
-      const value = Number(stats[statName]);
-      const target = Number(choice.condition.value);
-      const op = choice.condition.operator;
-      switch (op) {
-        case ">":
-          return value > target;
-        case ">=":
-          return value >= target;
-        case "<":
-          return value < target;
-        case "<=":
-          return value <= target;
-        case "==":
-        case "=":
-          return value === target;
-        case "!=":
-          return value !== target;
-        default:
-          return false;
-      }
-    }
-
-    if (choice.condition.item) {
-      const normalized = (str) => str.replace(/_/g, "").toLowerCase();
-      let count = 0;
-      const containers = [
-        "inventaire",
-        "équipement",
-        "accessoires",
-        "interceptor",
-      ];
-      containers.forEach((container) => {
-        if (characterData?.[container]) {
-          const obj = characterData[container];
-          if (Array.isArray(obj)) {
-            obj.forEach((item) => {
-              if (typeof item === "string") {
-                if (normalized(item) === normalized(choice.condition.item))
-                  count++;
-              } else if (
-                item.nom &&
-                normalized(item.nom) === normalized(choice.condition.item)
-              ) {
-                count += item.quantite ? item.quantite : 1;
-              }
-            });
-          } else if (typeof obj === "object") {
-            Object.entries(obj).forEach(([key, value]) => {
-              if (normalized(key) === normalized(choice.condition.item)) {
-                count += value;
-              }
-            });
-          }
-        }
-      });
-
-      const hasItem = count > 0;
-      return choice.condition.hasItem ? hasItem : !hasItem;
-    }
-
-    return true;
   };
 
   const renderChoices = () => {
@@ -514,7 +445,7 @@ const Chapter = () => {
     }
 
     return chapterData.choices.map((choice, index) => {
-      const available = isChoiceAvailable(choice);
+      const available = isChoiceAvailable(choice, characterData);
       return (
         <button
           key={index}
@@ -556,43 +487,137 @@ const Chapter = () => {
     }
   };
 
+  // ====== Blocs communs réutilisés par le chapitre 358 et le rendu général ======
+
+  // Modales + notifications (identiques dans les deux rendus)
+  const renderModals = () => (
+    <>
+      <audio
+        ref={audioRef}
+        src={pageTurnedSound}
+        preload="auto"
+        style={{ display: "none" }}
+      />
+      <StatChangeNotification notifications={notifications} />
+
+      <Modal isOpen={isSheetOpen} onClose={() => setIsSheetOpen(false)}>
+        {characterData ? (
+          <CharacterSheet data={characterData} />
+        ) : (
+          <p>Chargement de la fiche personnage...</p>
+        )}
+      </Modal>
+
+      <GameRulesModal
+        isOpen={isRulesOpen}
+        onClose={() => setIsRulesOpen(false)}
+      />
+
+      <GameMapModal
+        isOpen={isMapOpen}
+        onClose={() => setIsMapOpen(false)}
+        mapImage={gameMap}
+      />
+
+      <VehiculeModal
+        isOpen={isVehiculeOpen}
+        onClose={() => setIsVehiculeOpen(false)}
+        vehicleImage={interceptorImage}
+      />
+
+      <GameOverModal visible={isGameOver} onNewGame={handleNewGame} />
+    </>
+  );
+
+  // Titre + image + rangée de boutons (identiques dans les deux rendus)
+  const renderChapterHeader = () => (
+    <>
+      <h1 className="chapter-title">{chapterData.title || "Titre manquant"}</h1>
+
+      <div className="chapter-image-container">
+        <img
+          src={chapterData.image ? chapterData.image : defaultPicture}
+          alt={`Illustration du chapitre : ${chapterData.title}`}
+          className="chapter-image"
+          onError={(e) => {
+            e.target.src = defaultPicture;
+          }}
+        />
+        <div className="chapter-btn-row">
+          <CharacterSheetButton
+            onClick={() => setIsSheetOpen(true)}
+            label="Fiche du personnage"
+            icon={
+              <GiCharacter
+                size={22}
+                style={{ verticalAlign: "middle" }}
+              />
+            }
+            aria-label="Afficher la fiche du personnage"
+          />
+          <CharacterSheetButton
+            onClick={() => setIsRulesOpen(true)}
+            label="Règles du jeu"
+            icon={<FcRules size={22} style={{ verticalAlign: "middle" }} />}
+            aria-label="Afficher les règles du jeu"
+          />
+          <CharacterSheetButton
+            onClick={() => setIsMapOpen(true)}
+            label="Carte du jeu"
+            icon={<FaMapMarkedAlt size={22} style={{ verticalAlign: "middle" }} />}
+            aria-label="Afficher la carte du jeu"
+          />
+          <CharacterSheetButton
+            onClick={() => setIsVehiculeOpen(true)}
+            label="Véhicule : Interceptor"
+            icon={<FaCarSide size={22} style={{ verticalAlign: "middle" }} />}
+            aria-label="Afficher le véhicule Interceptor"
+          />
+        </div>
+      </div>
+    </>
+  );
+
+  // Inventaire véhicule (roquette, clous, bidon d'essence…)
+  const renderVehicleInventory = () => (
+    <div className="vehicle-inventory-block">
+      <div className="vehicle-inventory-row">
+        {VEHICLE_ITEMS.slice(0, 3).map((item) => (
+          <VehicleItemStatus
+            key={item.key}
+            label={item.label}
+            value={characterData?.[item.source]?.[item.key] ?? 0}
+            icon={item.image}
+          />
+        ))}
+      </div>
+      <div className="vehicle-inventory-row">
+        {VEHICLE_ITEMS.slice(3, 5).map((item) => (
+          <VehicleItemStatus
+            key={item.key}
+            label={item.label}
+            value={characterData?.[item.source]?.[item.key] ?? 0}
+            icon={item.image}
+          />
+        ))}
+      </div>
+    </div>
+  );
+
+  // Bouton "Nouvelle partie" (commun aux deux rendus)
+  const renderNewGameButton = () => (
+    <CharacterSheetButton
+      onClick={handleNewGame}
+      label="Nouvelle partie"
+      icon={<GiCharacter size={22} style={{ verticalAlign: "middle" }} />}
+      aria-label="Commencer une nouvelle partie"
+    />
+  );
+
   if (id === "358") {
     return (
       <div className={`chapter chapter-${id}`}>
-        <audio
-          ref={audioRef}
-          src={pageTurnedSound}
-          preload="auto"
-          style={{ display: "none" }}
-        />
-        <StatChangeNotification notifications={notifications} />
-
-        <Modal isOpen={isSheetOpen} onClose={() => setIsSheetOpen(false)}>
-          {characterData ? (
-            <CharacterSheet data={characterData} />
-          ) : (
-            <p>Chargement de la fiche personnage...</p>
-          )}
-        </Modal>
-
-        <GameRulesModal
-          isOpen={isRulesOpen}
-          onClose={() => setIsRulesOpen(false)}
-        />
-
-        <GameMapModal
-          isOpen={isMapOpen}
-          onClose={() => setIsMapOpen(false)}
-          mapImage={gameMap}
-        />
-
-        <VehiculeModal
-          isOpen={isVehiculeOpen}
-          onClose={() => setIsVehiculeOpen(false)}
-          vehicleImage={interceptorImage}
-        />
-
-        <GameOverModal visible={isGameOver} onNewGame={handleNewGame} />
+        {renderModals()}
 
         {loading && (
           <p className="loading-message">Chargement du chapitre...</p>
@@ -601,60 +626,7 @@ const Chapter = () => {
 
         {!loading && !error && chapterData && chapterData.title ? (
           <article className="chapter-content">
-            <h1 className="chapter-title">
-              {chapterData.title || "Titre manquant"}
-            </h1>
-
-            <div className="chapter-image-container">
-              <img
-                src={chapterData.image ? chapterData.image : defaultPicture}
-                alt={`Illustration du chapitre : ${chapterData.title}`}
-                className="chapter-image"
-                onError={(e) => {
-                  e.target.src = defaultPicture;
-                }}
-              />
-              <div className="chapter-btn-row">
-                <CharacterSheetButton
-                  onClick={() => setIsSheetOpen(true)}
-                  label="Fiche du personnage"
-                  icon={
-                    <GiCharacter
-                      size={22}
-                      style={{ verticalAlign: "middle" }}
-                    />
-                  }
-                  aria-label="Afficher la fiche du personnage"
-                />
-                <CharacterSheetButton
-                  onClick={() => setIsRulesOpen(true)}
-                  label="Règles du jeu"
-                  icon={
-                    <FcRules size={22} style={{ verticalAlign: "middle" }} />
-                  }
-                  aria-label="Afficher les règles du jeu"
-                />
-                <CharacterSheetButton
-                  onClick={() => setIsMapOpen(true)}
-                  label="Carte du jeu"
-                  icon={
-                    <FaMapMarkedAlt
-                      size={22}
-                      style={{ verticalAlign: "middle" }}
-                    />
-                  }
-                  aria-label="Afficher la carte du jeu"
-                />
-                <CharacterSheetButton
-                  onClick={() => setIsVehiculeOpen(true)}
-                  label="Véhicule : Interceptor"
-                  icon={
-                    <FaCarSide size={22} style={{ verticalAlign: "middle" }} />
-                  }
-                  aria-label="Afficher le véhicule Interceptor"
-                />
-              </div>
-            </div>
+            {renderChapterHeader()}
 
             <section className="chapter-text">
               {renderFormattedText(getPersonalizedText(chapterData.text))}
@@ -699,39 +671,11 @@ const Chapter = () => {
                     className="interceptor-portrait-img"
                   />
                 </div>
-                <div className="vehicle-inventory-block">
-                  <div className="vehicle-inventory-row">
-                    {VEHICLE_ITEMS.slice(0, 3).map((item) => (
-                      <VehicleItemStatus
-                        key={item.key}
-                        label={item.label}
-                        value={characterData?.[item.source]?.[item.key] ?? 0}
-                        icon={item.image}
-                      />
-                    ))}
-                  </div>
-                  <div className="vehicle-inventory-row">
-                    {VEHICLE_ITEMS.slice(3, 5).map((item) => (
-                      <VehicleItemStatus
-                        key={item.key}
-                        label={item.label}
-                        value={characterData?.[item.source]?.[item.key] ?? 0}
-                        icon={item.image}
-                      />
-                    ))}
-                  </div>
-                </div>
+                {renderVehicleInventory()}
               </div>
             </div>
 
-            <CharacterSheetButton
-              onClick={handleNewGame}
-              label="Nouvelle partie"
-              icon={
-                <GiCharacter size={22} style={{ verticalAlign: "middle" }} />
-              }
-              aria-label="Commencer une nouvelle partie"
-            />
+            {renderNewGameButton()}
           </article>
         ) : (
           !loading &&
@@ -754,40 +698,7 @@ const Chapter = () => {
       aria-label="Chapitre interactif"
       style={{ position: "relative" }}
     >
-      <audio
-        ref={audioRef}
-        src={pageTurnedSound}
-        preload="auto"
-        style={{ display: "none" }}
-      />
-      <StatChangeNotification notifications={notifications} />
-
-      <Modal isOpen={isSheetOpen} onClose={() => setIsSheetOpen(false)}>
-        {characterData ? (
-          <CharacterSheet data={characterData} />
-        ) : (
-          <p>Chargement de la fiche personnage...</p>
-        )}
-      </Modal>
-
-      <GameRulesModal
-        isOpen={isRulesOpen}
-        onClose={() => setIsRulesOpen(false)}
-      />
-
-      <GameMapModal
-        isOpen={isMapOpen}
-        onClose={() => setIsMapOpen(false)}
-        mapImage={gameMap}
-      />
-
-      <VehiculeModal
-        isOpen={isVehiculeOpen}
-        onClose={() => setIsVehiculeOpen(false)}
-        vehicleImage={interceptorImage}
-      />
-
-      <GameOverModal visible={isGameOver} onNewGame={handleNewGame} />
+      {renderModals()}
 
       {loading && <p className="loading-message">Chargement du chapitre...</p>}
       {error && <div className="error-message">Erreur : {error}</div>}
@@ -805,55 +716,7 @@ const Chapter = () => {
               : {}
           }
         >
-          <h1 className="chapter-title">
-            {chapterData.title || "Titre manquant"}
-          </h1>
-
-          <div className="chapter-image-container">
-            <img
-              src={chapterData.image ? chapterData.image : defaultPicture}
-              alt={`Illustration du chapitre : ${chapterData.title}`}
-              className="chapter-image"
-              onError={(e) => {
-                e.target.src = defaultPicture;
-              }}
-            />
-            <div className="chapter-btn-row">
-              <CharacterSheetButton
-                onClick={() => setIsSheetOpen(true)}
-                label="Fiche du personnage"
-                icon={
-                  <GiCharacter size={22} style={{ verticalAlign: "middle" }} />
-                }
-                aria-label="Afficher la fiche du personnage"
-              />
-              <CharacterSheetButton
-                onClick={() => setIsRulesOpen(true)}
-                label="Règles du jeu"
-                icon={<FcRules size={22} style={{ verticalAlign: "middle" }} />}
-                aria-label="Afficher les règles du jeu"
-              />
-              <CharacterSheetButton
-                onClick={() => setIsMapOpen(true)}
-                label="Carte du jeu"
-                icon={
-                  <FaMapMarkedAlt
-                    size={22}
-                    style={{ verticalAlign: "middle" }}
-                  />
-                }
-                aria-label="Afficher la carte du jeu"
-              />
-              <CharacterSheetButton
-                onClick={() => setIsVehiculeOpen(true)}
-                label="Véhicule : Interceptor"
-                icon={
-                  <FaCarSide size={22} style={{ verticalAlign: "middle" }} />
-                }
-                aria-label="Afficher le véhicule Interceptor"
-              />
-            </div>
-          </div>
+          {renderChapterHeader()}
 
           {id === "398" ? (
             <EndGameScreen
@@ -919,28 +782,7 @@ const Chapter = () => {
                   className="interceptor-portrait-img"
                 />
               </div>
-              <div className="vehicle-inventory-block">
-                <div className="vehicle-inventory-row">
-                  {VEHICLE_ITEMS.slice(0, 3).map((item) => (
-                    <VehicleItemStatus
-                      key={item.key}
-                      label={item.label}
-                      value={characterData?.[item.source]?.[item.key] ?? 0}
-                      icon={item.image}
-                    />
-                  ))}
-                </div>
-                <div className="vehicle-inventory-row">
-                  {VEHICLE_ITEMS.slice(3, 5).map((item) => (
-                    <VehicleItemStatus
-                      key={item.key}
-                      label={item.label}
-                      value={characterData?.[item.source]?.[item.key] ?? 0}
-                      icon={item.image}
-                    />
-                  ))}
-                </div>
-              </div>
+              {renderVehicleInventory()}
             </div>
           </div>
 
@@ -993,12 +835,7 @@ const Chapter = () => {
           <nav className="chapter-choices" aria-label="Choix disponibles">
             {renderChoices()}
           </nav>
-          <CharacterSheetButton
-            onClick={handleNewGame}
-            label="Nouvelle partie"
-            icon={<GiCharacter size={22} style={{ verticalAlign: "middle" }} />}
-            aria-label="Commencer une nouvelle partie"
-          />
+          {renderNewGameButton()}
         </article>
       ) : (
         !loading &&

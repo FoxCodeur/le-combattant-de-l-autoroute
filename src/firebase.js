@@ -2,15 +2,17 @@
 import { initializeApp } from "firebase/app";
 import { getFirestore } from "firebase/firestore";
 
-// Ta configuration Firebase
+// Configuration Firebase depuis les variables d'environnement (Vite).
+// Créez un fichier .env.local à la racine du projet (voir .env.example)
+// pour y placer les valeurs. Ne committez JAMAIS les vraies clés dans Git.
 const firebaseConfig = {
-  apiKey: "AIzaSyCrx1IPZXayRWT2vT1Klon-LwxTmX-1UCz8",
-  authDomain: "livre-jeu-compteur.firebaseapp.com",
-  projectId: "livre-jeu-compteur",
-  storageBucket: "livre-jeu-compteur.appspot.com",
-  messagingSenderId: "915277700412",
-  appId: "1:915277700412:web:bed96bb5621df7e2539",
-  measurementId: "G-GNXX8W9TYC",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY,
+  authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID,
+  storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET,
+  messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID,
+  measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID,
 };
 
 // Initialisation de Firebase

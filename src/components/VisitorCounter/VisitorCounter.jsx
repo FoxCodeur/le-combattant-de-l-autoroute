@@ -15,7 +15,7 @@ const VisitorCounter = () => {
         await updateDoc(compteurRef, { total: increment(1) });
         const snap = await getDoc(compteurRef);
         setCount(snap.data().total);
-      } catch (err) {
+      } catch {
         setError("Impossible de récupérer le nombre de visites.");
       }
     }

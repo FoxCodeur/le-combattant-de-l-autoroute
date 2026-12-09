@@ -4,24 +4,38 @@ import StatNotificationContext from "./StatNotificationContext";
 const StatNotificationProvider = ({ children }) => {
   const [notifications, setNotifications] = useState([]);
   const queueRef = useRef([]);
-  const timerRef = useRef(null);
+  const timersRef = useRef([]);
+  // Flag garantissant qu'une seule notif est affichée à la fois. Évite les
+  // dépendances cycliques (notifications.length) dans les useCallback.
+  const isProcessingRef = useRef(false);
+
+  const clearTimers = useCallback(() => {
+    timersRef.current.forEach((t) => clearTimeout(t));
+    timersRef.current = [];
+  }, []);
 
   const showNextNotification = useCallback(() => {
+    if (isProcessingRef.current) return;
     if (queueRef.current.length === 0) return;
+
+    isProcessingRef.current = true;
     const nextNotif = queueRef.current.shift();
     setNotifications([nextNotif]);
 
-    timerRef.current = setTimeout(() => {
+    const fadeTimer = setTimeout(() => {
       setNotifications((prev) =>
         prev.map((notif) =>
           notif.id === nextNotif.id ? { ...notif, leaving: true } : notif
         )
       );
-      timerRef.current = setTimeout(() => {
+      const clearTimer = setTimeout(() => {
         setNotifications([]);
+        isProcessingRef.current = false;
         showNextNotification();
       }, 400);
+      timersRef.current.push(clearTimer);
     }, 1000);
+    timersRef.current.push(fadeTimer);
   }, []);
 
   // Ajoute une notif
@@ -32,16 +46,15 @@ const StatNotificationProvider = ({ children }) => {
         id: Date.now() + Math.random(),
         leaving: false,
       });
-      if (notifications.length === 0 && queueRef.current.length === 1) {
-        showNextNotification();
-      }
+      showNextNotification();
     },
-    [notifications.length, showNextNotification]
+    [showNextNotification]
   );
 
   // Ajoute plusieurs notifs d'un coup
   const addNotifications = useCallback(
     (notifs) => {
+      if (!Array.isArray(notifs)) return;
       notifs.forEach((notif) =>
         queueRef.current.push({
           ...notif,
@@ -49,14 +62,9 @@ const StatNotificationProvider = ({ children }) => {
           leaving: false,
         })
       );
-      if (
-        notifications.length === 0 &&
-        queueRef.current.length === notifs.length
-      ) {
-        showNextNotification();
-      }
+      showNextNotification();
     },
-    [notifications.length, showNextNotification]
+    [showNextNotification]
   );
 
   const removeNotification = useCallback((id) => {
@@ -64,10 +72,13 @@ const StatNotificationProvider = ({ children }) => {
   }, []);
 
   React.useEffect(() => {
+    // Relance la file si elle était en attente (ex. remontage StrictMode)
+    showNextNotification();
     return () => {
-      if (timerRef.current) clearTimeout(timerRef.current);
+      clearTimers();
+      isProcessingRef.current = false;
     };
-  }, []);
+  }, [clearTimers, showNextNotification]);
 
   return (
     <StatNotificationContext.Provider

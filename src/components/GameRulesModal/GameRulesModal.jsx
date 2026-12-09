@@ -29,7 +29,7 @@ Bienvenue dans *Le Combattant de l’Autoroute* !
 
 ### Lancers de dés
 
-- **Déroulement de l'épreuve** : Clique sur le bouton lancer les dés lorsque le jeu l'exige : test de hasard, chance, habileté, modificateur narratif.
+- **Déroulement de l'épreuve** : Clique sur le bouton lancer les dés lorsque le jeu l'exige : test de hasard, chance, habileté, modificateur narratif.
 - Les tests de chance ou d’habileté interviennent lors de situations à risque ou d’actions particulières.
 
 ### Choix & Objets

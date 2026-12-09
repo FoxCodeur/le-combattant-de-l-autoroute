@@ -33,21 +33,41 @@ const ChapterProvider = ({ children }) => {
   useEffect(() => {
     const saved = localStorage.getItem("characterData");
     if (saved) {
-      setCharacterData(JSON.parse(saved));
-    } else {
-      fetchCharacterData(selectedCharacter)
-        .then((data) => {
-          // Ajoute le tableau pour le suivi si absent
-          if (!Array.isArray(data.chapitresModifies)) {
-            data.chapitresModifies = [];
+      try {
+        const parsed = JSON.parse(saved);
+        // Validation de base : la fiche doit contenir les clés attendues
+        if (
+          parsed &&
+          typeof parsed === "object" &&
+          parsed.caractéristiques &&
+          typeof parsed.caractéristiques === "object"
+        ) {
+          if (!Array.isArray(parsed.chapitresModifies)) {
+            parsed.chapitresModifies = [];
           }
-          setCharacterData(data);
-        })
-        .catch((err) => {
-          console.error("Erreur chargement fiche personnage :", err);
-          setCharacterData(null);
-        });
+          setCharacterData(parsed);
+          return;
+        }
+        // Fiche invalide -> on la jette et on repart sur le modèle
+        localStorage.removeItem("characterData");
+      } catch (err) {
+        // JSON corrompu : on nettoie et on repart sur le modèle
+        console.error("Fiche sauvegardée corrompue, réinitialisation :", err);
+        localStorage.removeItem("characterData");
+      }
     }
+    fetchCharacterData(selectedCharacter)
+      .then((data) => {
+        // Ajoute le tableau pour le suivi si absent
+        if (!Array.isArray(data.chapitresModifies)) {
+          data.chapitresModifies = [];
+        }
+        setCharacterData(data);
+      })
+      .catch((err) => {
+        console.error("Erreur chargement fiche personnage :", err);
+        setCharacterData(null);
+      });
   }, [selectedCharacter]);
 
   // Pour changer de personnage ET repartir d'une fiche propre

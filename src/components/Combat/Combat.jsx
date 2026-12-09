@@ -272,7 +272,7 @@ const Combat = ({
       )}
       {!canFight && (
         <div className="combat-actions">
-          <p>L’ennemi est vaincu ! Sélectionne-en un autre si possible.</p>
+          <p>L’ennemi est vaincu ! Sélectionne-en un autre si possible.</p>
         </div>
       )}
     </div>

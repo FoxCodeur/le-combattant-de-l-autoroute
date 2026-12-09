@@ -1,0 +1,34 @@
+6555490 Corrections: dedup Chapter remove dead TestProvider harden providers Firebase env lint fixes
+ .env.example                                     |   9 +
+ .gitignore                                       |   3 +
+ LICENSE                                          |  21 ++
+ index.html                                       |   8 +-
+ src/components/Combat/Combat.jsx                 |   2 +-
+ src/components/GameRulesModal/GameRulesModal.jsx |   2 +-
+ src/components/OrionKeyPads/OrionKeyPads.jsx     |   4 +-
+ src/components/VisitorCounter/VisitorCounter.jsx |   2 +-
+ src/context/ChapterProvider.jsx                  |  46 ++-
+ src/context/CombatProvider.jsx                   |   1 -
+ src/context/StatNotificationProvider.jsx         |  43 ++-
+ src/context/TestContext.jsx                      |   5 -
+ src/context/TestProvider.jsx                     | 132 -------
+ src/firebase.js                                  |  18 +-
+ src/main.jsx                                     |  19 +-
+ src/pages/Chapter/Chapter.jsx                    | 431 +++++++----------------
+ 16 files changed, 252 insertions(+), 494 deletions(-)
+A	.env.example
+M	.gitignore
+A	LICENSE
+M	index.html
+M	src/components/Combat/Combat.jsx
+M	src/components/GameRulesModal/GameRulesModal.jsx
+M	src/components/OrionKeyPads/OrionKeyPads.jsx
+M	src/components/VisitorCounter/VisitorCounter.jsx
+M	src/context/ChapterProvider.jsx
+M	src/context/CombatProvider.jsx
+M	src/context/StatNotificationProvider.jsx
+D	src/context/TestContext.jsx
+D	src/context/TestProvider.jsx
+M	src/firebase.js
+M	src/main.jsx
+M	src/pages/Chapter/Chapter.jsx

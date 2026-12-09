@@ -79,11 +79,29 @@
 
 .orion-login-error {
   margin-top: 12px;
+  padding: 0.45rem 0.65rem;
+  border: 1px solid #ff3860;
+  border-radius: 7px;
+  background: rgba(255, 56, 96, 0.16);
   color: #ff3860;
   font-size: 0.95rem;
   letter-spacing: 1px;
   text-align: center;
   text-shadow: 0 0 8px #ff3860;
+  animation: orion-error-shake 0.25s ease-in-out;
+}
+
+@keyframes orion-error-shake {
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  25% {
+    transform: translateX(-4px);
+  }
+  75% {
+    transform: translateX(4px);
+  }
 }
 
 // Succès : centré verticalement avec position absolue

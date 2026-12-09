@@ -1,39 +1,127 @@
-@use "../../styles/mixins" as *; // ← si tes mixins sont dans styles/mixins.scss
+@use "../../styles/mixins" as *;
 
 .stat-change-notification {
   position: fixed;
-  top: 50%;
+  top: 1rem;
   left: 50%;
   z-index: 2000;
-  transform: translate(-50%, -50%);
+  transform: translateX(-50%);
   @include flex-column;
-  gap: 18px;
+  align-items: center;
+  gap: 0.75rem;
   pointer-events: none;
+  width: min(92vw, 430px);
 }
 
 .notif {
-  background-color: white;
-  padding: 18px 32px;
-  border-radius: 16px;
-  font-size: 1.8rem;
-  box-shadow: 0 2px 20px #0008;
+  display: flex;
+  align-items: center;
+  gap: 0.85rem;
+  width: 100%;
+  box-sizing: border-box;
+  padding: 0.8rem 1rem;
+  border-radius: 14px;
+  border: 3px solid #000;
+  background: rgba(255, 255, 255, 0.97);
+  box-shadow: 4px 4px 0 #000, 0 8px 24px rgba(0, 0, 0, 0.28);
+  font-family: "Oswald", Arial, sans-serif;
   opacity: 1;
-  transform: scale(2);
-  transition: opacity 0.4s, transform 0.4s;
-  @include flex-align-center;
+  transform: translateY(0) scale(1);
+  transition: opacity 0.35s ease, transform 0.35s ease;
+  animation: notif-enter 0.25s ease-out;
 
   &.leaving {
     opacity: 0;
-    transform: scale(0.9);
+    transform: translateY(-8px) scale(0.98);
   }
 
-  img {
-    width: 40px;
-    height: 40px;
-    margin-right: 16px;
-    background: transparent;
-    border-radius: 8px;
-    object-fit: contain;
-    box-shadow: none;
+  &.notif-up {
+    border-color: #1b5e20;
+    box-shadow: 4px 4px 0 #1b5e20, 0 8px 24px rgba(27, 94, 32, 0.25);
+  }
+
+  &.notif-down {
+    border-color: #8f1616;
+    box-shadow: 4px 4px 0 #8f1616, 0 8px 24px rgba(143, 22, 22, 0.25);
+  }
+}
+
+.notif-icon {
+  width: 42px;
+  height: 42px;
+  flex: 0 0 auto;
+  object-fit: contain;
+}
+
+.notif-value {
+  min-width: 3.4rem;
+  font-size: 1.9rem;
+  font-weight: 700;
+  line-height: 1;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+
+.notif-up .notif-value {
+  color: #178a3c;
+}
+
+.notif-down .notif-value {
+  color: #c51f2d;
+}
+
+.notif-main {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.notif-label {
+  color: #171717;
+  font-size: 1.15rem;
+  font-weight: 700;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.notif-range {
+  color: #5f6368;
+  font-size: 0.95rem;
+  font-variant-numeric: tabular-nums;
+}
+
+@keyframes notif-enter {
+  from {
+    opacity: 0;
+    transform: translateY(-10px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (max-width: 520px) {
+  .stat-change-notification {
+    top: 0.65rem;
+    width: calc(100vw - 1.25rem);
+  }
+
+  .notif {
+    padding: 0.65rem 0.75rem;
+  }
+
+  .notif-icon {
+    width: 34px;
+    height: 34px;
+  }
+
+  .notif-value {
+    min-width: 2.8rem;
+    font-size: 1.55rem;
+  }
+
+  .notif-label {
+    font-size: 1rem;
   }
 }

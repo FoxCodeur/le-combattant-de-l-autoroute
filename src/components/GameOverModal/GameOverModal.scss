@@ -26,11 +26,16 @@
 
 .gameover-message {
   margin: 0;
+  padding: 1rem 1.4rem;
+  border: 3px solid #ffcc00;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.08);
   color: #fff;
-  font-size: 1.3rem;
+  font-size: 1.25rem;
   font-family: "Oswald", Arial, sans-serif;
+  line-height: 1.45;
   text-align: center;
-  max-width: 70vw;
+  max-width: min(88vw, 620px);
 }
 
 .gameover-newgame-btn {

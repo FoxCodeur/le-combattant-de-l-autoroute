@@ -40,8 +40,15 @@ const Combat = ({
         : (e.currentEndurance ?? e.endurance) > 0
     );
 
+  const getDamageTargetLabel = () => {
+    const typeTrimmed = type ? type.trim().toLowerCase() : "";
+    return typeTrimmed === "motorisé" || typeTrimmed === "motorise"
+      ? "Blindage"
+      : "Endurance";
+  };
+
   const [activeIdx, setActiveIdx] = useState(getFirstAliveIdx(ennemis));
-  const [roundResult, setRoundResult] = useState("");
+  const [roundResult, setRoundResult] = useState(null);
   const [combatResult, setCombatResult] = useState(null);
   const [alreadyNavigated, setAlreadyNavigated] = useState(false);
 
@@ -67,7 +74,7 @@ const Combat = ({
   const handleSelect = (idx) => {
     if (enemies[idx].dead) return;
     setActiveIdx(idx);
-    setRoundResult("");
+    setRoundResult(null);
   };
 
   // Dégâts sur le joueur (blindage véhicule si motorisé, sinon endurance)
@@ -185,23 +192,42 @@ const Combat = ({
     }
 
     // Détermination du résultat du round, gestion du cas d'égalité (aucun dégât)
+    const enemyDamage = modificateursCombat?.degatsAdversaire ?? 2;
+    const playerDamage = modificateursCombat?.degatsJoueur ?? 2;
+    const targetLabel = getDamageTargetLabel();
+
     if (playerVal > enemyVal) {
-      damageEnemy(activeIdx, modificateursCombat?.degatsAdversaire ?? 2);
+      damageEnemy(activeIdx, enemyDamage);
       playSound("/sounds/gunshot.mp3");
-      setRoundResult(
-        `Votre score : ${playerVal} / Score ennemi : ${enemyVal} — Vous touchez l’ennemi !`
-      );
+      setRoundResult({
+        playerVal,
+        enemyVal,
+        outcome: "enemy-hit",
+        symbol: "✓",
+        message: "Vous touchez l’ennemi !",
+        detail: `−${enemyDamage} ${targetLabel} ennemi`,
+      });
     } else if (enemyVal > playerVal) {
-      damagePlayer(modificateursCombat?.degatsJoueur ?? 2);
+      damagePlayer(playerDamage);
       playSound("/sounds/cri.mp3");
       if (onPlayerHit) onPlayerHit();
-      setRoundResult(
-        `Votre score : ${playerVal} / Score ennemi : ${enemyVal} — L’ennemi vous touche !`
-      );
+      setRoundResult({
+        playerVal,
+        enemyVal,
+        outcome: "player-hit",
+        symbol: "✗",
+        message: "L’ennemi vous touche !",
+        detail: `−${playerDamage} ${targetLabel} joueur`,
+      });
     } else {
-      setRoundResult(
-        `Votre score : ${playerVal} / Score ennemi : ${enemyVal} — Égalité ! Relancez les dés.`
-      );
+      setRoundResult({
+        playerVal,
+        enemyVal,
+        outcome: "tie",
+        symbol: "=",
+        message: "Égalité ! Relancez les dés.",
+        detail: "Aucun dégât",
+      });
     }
   };
 
@@ -266,7 +292,32 @@ const Combat = ({
             numberOfDice={diceRoll?.numberOfDice || 2}
             onResult={handleRound}
           />
-          {roundResult && <p className="combat-result">{roundResult}</p>}
+          {roundResult && (
+            <div
+              className={`combat-result combat-result--${roundResult.outcome}`}
+              role="status"
+              aria-live="polite"
+            >
+              <div className="combat-scores">
+                <span className="combat-score combat-score--player">
+                  <span className="combat-score-label">Vous</span>
+                  <strong>{roundResult.playerVal}</strong>
+                </span>
+                <span className="combat-score-separator">/</span>
+                <span className="combat-score combat-score--enemy">
+                  <span className="combat-score-label">Ennemi</span>
+                  <strong>{roundResult.enemyVal}</strong>
+                </span>
+              </div>
+              <p className="combat-round-message">
+                <span className="combat-round-symbol" aria-hidden="true">
+                  {roundResult.symbol}
+                </span>
+                {roundResult.message}
+              </p>
+              <p className="combat-round-detail">{roundResult.detail}</p>
+            </div>
+          )}
           <div className="combat-recap">{recapStats}</div>
         </div>
       )}

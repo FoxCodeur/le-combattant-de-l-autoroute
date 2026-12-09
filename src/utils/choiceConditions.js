@@ -74,3 +74,44 @@ export function isChoiceAvailable(choice, characterData) {
 
   return true;
 }
+
+export function getChoiceUnavailableReason(choice) {
+  if (!choice?.condition) return null;
+
+  if (choice.condition.item) {
+    const label = choice.condition.item
+      .replace(/_/g, " ")
+      .replace(/^\w/, (letter) => letter.toUpperCase());
+    return choice.condition.hasItem
+      ? `Nécessite : ${label}`
+      : `Requiert l’absence de : ${label}`;
+  }
+
+  if (
+    choice.condition.stat &&
+    choice.condition.operator &&
+    typeof choice.condition.value === "number"
+  ) {
+    const statLabels = {
+      endurance: "Endurance",
+      habilete: "Habileté",
+      chance: "Chance",
+      blindage: "Blindage",
+    };
+    const statLabel =
+      statLabels[choice.condition.stat] || choice.condition.stat;
+    const operators = {
+      ">=": "≥",
+      "<=": "≤",
+      ">": ">",
+      "<": "<",
+      "==": "=",
+      "=": "=",
+      "!=": "≠",
+    };
+    const operator = operators[choice.condition.operator] || choice.condition.operator;
+    return `Nécessite : ${statLabel} ${operator} ${choice.condition.value}`;
+  }
+
+  return null;
+}

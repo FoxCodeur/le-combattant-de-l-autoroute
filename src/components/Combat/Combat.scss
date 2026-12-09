@@ -1,13 +1,114 @@
 .combat-result {
   margin-top: 1em;
-  color: #1565c0;
-  font-weight: bold;
-  font-size: 1.25em;
+  padding: 0.9em 1em;
+  border: 3px solid #000;
+  border-radius: 10px;
+  background: #f2f6fa;
+  box-shadow: 3px 3px 0 #000;
+  color: #171717;
   text-align: center;
-  letter-spacing: 0.5px;
-  background: #e3f2fd;
-  border-radius: 7px;
-  padding: 0.5em 0.8em;
+
+  &--enemy-hit {
+    background: #eafaf1;
+  }
+
+  &--player-hit {
+    background: #fdeaea;
+  }
+
+  &--tie {
+    background: #fffbe6;
+  }
+}
+
+.combat-scores {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.7rem;
+  font-family: "Roboto", Arial, sans-serif;
+}
+
+.combat-score {
+  display: flex;
+  flex-direction: column;
+  min-width: 5.5rem;
+  padding: 0.35rem 0.7rem;
+  border: 2px solid #000;
+  border-radius: 8px;
+  background: #fff;
+
+  strong {
+    font-size: 1.6rem;
+    line-height: 1;
+    font-variant-numeric: tabular-nums;
+  }
+}
+
+.combat-score-label {
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+}
+
+.combat-score-separator {
+  font-size: 1.4rem;
+  font-weight: 700;
+}
+
+.combat-round-message {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  margin: 0.75rem 0 0;
+  font-family: "Oswald", Arial, sans-serif;
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.combat-round-symbol {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 1.7rem;
+  height: 1.7rem;
+  border: 2px solid #000;
+  border-radius: 999px;
+  background: #fff;
+  font-size: 1rem;
+  line-height: 1;
+}
+
+.combat-result--enemy-hit .combat-round-symbol {
+  color: #157347;
+}
+
+.combat-result--player-hit .combat-round-symbol {
+  color: #b42318;
+}
+
+.combat-result--tie .combat-round-symbol {
+  color: #7a5b00;
+}
+
+.combat-round-detail {
+  margin: 0.3rem 0 0;
+  color: #444;
+  font-family: "Roboto", Arial, sans-serif;
+  font-size: 1rem;
+  font-weight: 700;
+}
+
+@media (max-width: 520px) {
+  .combat-score {
+    min-width: 4.6rem;
+  }
+
+  .combat-round-message {
+    font-size: 1.05rem;
+  }
 }
 
 .combat-recap {

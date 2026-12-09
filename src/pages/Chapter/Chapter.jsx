@@ -4,7 +4,10 @@ import renderFormattedText from "../../utils/renderFormattedText";
 import ChapterContext from "../../context/ChapterContext";
 import StatNotificationContext from "../../context/StatNotificationContext";
 import applyNarrativeModifiers from "../../utils/applyNarrativeModifiers";
-import { isChoiceAvailable } from "../../utils/choiceConditions";
+import {
+  isChoiceAvailable,
+  getChoiceUnavailableReason,
+} from "../../utils/choiceConditions";
 import DiceRoll from "../../components/DiceRoll/DiceRoll";
 import CharacterSheetButton from "../../components/CharacterSheetButton/CharacterSheetButton";
 import Modal from "../../components/Modal/Modal";
@@ -20,6 +23,8 @@ import RaceGame358 from "../../components/RaceGame358/RaceGame358";
 import StatBox from "../../components/StatBox/StatBox";
 import "./Chapter.scss";
 import defaultPicture from "../../assets/images/defaultPicture.webp";
+import enduranceIcon from "../../assets/images/endurance-up.png";
+import blindageIcon from "../../assets/images/blindage-up.png";
 import gameMap from "../../assets/images/map.webp";
 import interceptorImage from "../../assets/images/interceptor falcon.webp";
 import interceptorPortrait from "../../assets/images/interceptor.webp";
@@ -224,47 +229,56 @@ const Chapter = () => {
       const stat = chapterData.diceRoll.applyTo.stat;
       const operation = chapterData.diceRoll.applyTo.operation;
 
+      let applied = false;
+      let oldValue;
+      let newValue;
+
       if (stat in updatedCharacter) {
+        oldValue = updatedCharacter[stat];
         if (operation === "add") updatedCharacter[stat] += total;
         if (operation === "subtract") updatedCharacter[stat] -= total;
         if (updatedCharacter[stat] < 0) updatedCharacter[stat] = 0;
+        newValue = updatedCharacter[stat];
+        applied = true;
       } else if (
         updatedCharacter.caractéristiques &&
         stat in updatedCharacter.caractéristiques
       ) {
+        oldValue = updatedCharacter.caractéristiques[stat];
         if (operation === "add")
           updatedCharacter.caractéristiques[stat] += total;
         if (operation === "subtract")
           updatedCharacter.caractéristiques[stat] -= total;
         if (updatedCharacter.caractéristiques[stat] < 0)
           updatedCharacter.caractéristiques[stat] = 0;
+        newValue = updatedCharacter.caractéristiques[stat];
+        applied = true;
       } else if (
         updatedCharacter.interceptor &&
         stat in updatedCharacter.interceptor
       ) {
+        oldValue = updatedCharacter.interceptor[stat];
         if (operation === "add") updatedCharacter.interceptor[stat] += total;
         if (operation === "subtract")
           updatedCharacter.interceptor[stat] -= total;
         if (updatedCharacter.interceptor[stat] < 0)
           updatedCharacter.interceptor[stat] = 0;
+        newValue = updatedCharacter.interceptor[stat];
+        applied = true;
       }
 
-      const statIcons = {
-        endurance: "/images/icons/endurance.png",
-        habilete: "/images/icons/habilete.png",
-        chance: "/images/icons/chance.png",
-        blindage: "/images/icons/blindage.png",
-      };
-
-      addNotifications([
-        {
-          stat,
-          type: stat,
-          value: operation === "subtract" ? -total : total,
-          icon: statIcons[stat] || "",
-          label: getStatLabel(stat),
-        },
-      ]);
+      if (applied) {
+        addNotifications([
+          {
+            stat,
+            type: stat,
+            value: newValue - oldValue,
+            old: oldValue,
+            new: newValue,
+            label: getStatLabel(stat),
+          },
+        ]);
+      }
       setCharacterData(updatedCharacter);
 
       if (mustTriggerGameOver(updatedCharacter)) {
@@ -441,16 +455,26 @@ const Chapter = () => {
 
     return chapterData.choices.map((choice, index) => {
       const available = isChoiceAvailable(choice, characterData);
+      const reason = available
+        ? null
+        : getChoiceUnavailableReason(choice);
       return (
-        <button
-          key={index}
-          className="chapter-choice"
-          onClick={() => available && handleChoiceClick(choice)}
-          disabled={!available}
-          style={!available ? { opacity: 0.6, cursor: "not-allowed" } : {}}
-        >
-          {choice.label}
-        </button>
+        <div key={index} className="chapter-choice-wrapper">
+          <button
+            className="chapter-choice"
+            onClick={() => available && handleChoiceClick(choice)}
+            disabled={!available}
+            aria-describedby={reason ? `choice-reason-${index}` : undefined}
+            style={!available ? { opacity: 0.6, cursor: "not-allowed" } : {}}
+          >
+            {choice.label}
+          </button>
+          {reason ? (
+            <p id={`choice-reason-${index}`} className="choice-reason">
+              {reason}
+            </p>
+          ) : null}
+        </div>
       );
     });
   };
@@ -637,7 +661,7 @@ const Chapter = () => {
                 value={characterData?.caractéristiques?.endurance ?? 0}
                 icon={
                   <img
-                    src="/images/icons/endurance.png"
+                    src={enduranceIcon}
                     alt="Endurance"
                     style={{ height: 22 }}
                   />
@@ -652,7 +676,7 @@ const Chapter = () => {
                 }
                 icon={
                   <img
-                    src="/images/icons/blindage.png"
+                    src={blindageIcon}
                     alt="Blindage"
                     style={{ height: 22 }}
                   />
@@ -802,30 +826,103 @@ const Chapter = () => {
             />
           )}
 
-          {chapterData.diceRoll?.required && (
-            <section className="chapter-dice-test">
-              {chapterData.testHabilete?.description && (
-                <p className="habilete-description">
-                  {chapterData.testHabilete.description}
-                </p>
-              )}
-              {!chapterData.testHabilete?.description &&
-                chapterData.testChance?.description && (
-                  <p className="chance-description">
-                    {chapterData.testChance.description}
-                  </p>
-                )}
-              {!hasRolled && (
-                <DiceRoll
-                  numberOfDice={chapterData.diceRoll.numberOfDice || 2}
-                  onResult={handleDiceResult}
-                />
-              )}
-              {diceTotal !== null && (
-                <p className="dice-result">Résultat du lancer : {diceTotal}</p>
-              )}
-            </section>
-          )}
+          {chapterData.diceRoll?.required &&
+            (() => {
+              const testType = chapterData.testHabilete?.required
+                ? "habilete"
+                : chapterData.testChance?.required
+                ? "chance"
+                : null;
+              const testDescription =
+                chapterData.testHabilete?.description ||
+                chapterData.testChance?.description;
+              const targetScore = testType
+                ? characterData?.caractéristiques?.[testType]
+                : undefined;
+              const isSuccess =
+                typeof targetScore === "number" && diceTotal !== null
+                  ? diceTotal <= targetScore
+                  : null;
+              const numberOfDice = chapterData.diceRoll.numberOfDice || 2;
+
+              return (
+                <section
+                  className={`chapter-dice-test${
+                    testType ? ` chapter-dice-test--${testType}` : ""
+                  }`}
+                  aria-label="Test de dés"
+                >
+                  <h2 className="dice-test-title">
+                    {testType === "habilete"
+                      ? "Test d'Habileté"
+                      : testType === "chance"
+                      ? "Test de Chance"
+                      : "Lancer de dés"}
+                  </h2>
+
+                  {testDescription ? (
+                    <p
+                      className={
+                        testType === "habilete"
+                          ? "habilete-description"
+                          : "chance-description"
+                      }
+                    >
+                      {testDescription}
+                    </p>
+                  ) : null}
+
+                  {chapterData.diceRoll.applyTo ? (
+                    <p className="dice-test-objective">
+                      Total à déduire de votre{" "}
+                      <strong>
+                        {getStatLabel(chapterData.diceRoll.applyTo.stat).toLowerCase()}
+                      </strong>
+                      .
+                    </p>
+                  ) : typeof targetScore === "number" ? (
+                    <p className="dice-test-objective">
+                      Objectif : obtenir un total inférieur ou égal à{" "}
+                      <strong>{targetScore}</strong>.
+                    </p>
+                  ) : null}
+
+                  {!hasRolled && (
+                    <DiceRoll
+                      numberOfDice={numberOfDice}
+                      onResult={handleDiceResult}
+                    />
+                  )}
+
+                  {diceTotal !== null && (
+                    <div
+                      className="dice-result-panel"
+                      role="status"
+                      aria-live="polite"
+                    >
+                      <span className="dice-result-label">
+                        Résultat du lancer&thinsp;:{" "}
+                        <strong>{diceTotal}</strong>
+                      </span>
+                      {typeof targetScore === "number" ? (
+                        <span className="dice-result-target">
+                          Score à égaler&thinsp;: <strong>{targetScore}</strong>
+                        </span>
+                      ) : null}
+                      {isSuccess !== null ? (
+                        <span
+                          className={`dice-test-badge ${
+                            isSuccess ? "is-success" : "is-failure"
+                          }`}
+                        >
+                          {isSuccess ? "✓ Réussi" : "✗ Échoué"}
+                        </span>
+                      ) : null}
+                    </div>
+                  )}
+                </section>
+              );
+            })()}
 
           <nav className="chapter-choices" aria-label="Choix disponibles">
             {renderChoices()}

@@ -189,18 +189,18 @@ const Combat = ({
       damageEnemy(activeIdx, modificateursCombat?.degatsAdversaire ?? 2);
       playSound("/sounds/gunshot.mp3");
       setRoundResult(
-        `Ton score : ${playerVal} / Score ennemi : ${enemyVal} — Tu touches l’ennemi !`
+        `Votre score : ${playerVal} / Score ennemi : ${enemyVal} — Vous touchez l’ennemi !`
       );
     } else if (enemyVal > playerVal) {
       damagePlayer(modificateursCombat?.degatsJoueur ?? 2);
       playSound("/sounds/cri.mp3");
       if (onPlayerHit) onPlayerHit();
       setRoundResult(
-        `Ton score : ${playerVal} / Score ennemi : ${enemyVal} — L’ennemi te touche !`
+        `Votre score : ${playerVal} / Score ennemi : ${enemyVal} — L’ennemi vous touche !`
       );
     } else {
       setRoundResult(
-        `Ton score : ${playerVal} / Score ennemi : ${enemyVal} — Égalité ! Relance les dés.`
+        `Votre score : ${playerVal} / Score ennemi : ${enemyVal} — Égalité ! Relancez les dés.`
       );
     }
   };
@@ -272,7 +272,7 @@ const Combat = ({
       )}
       {!canFight && (
         <div className="combat-actions">
-          <p>L’ennemi est vaincu ! Sélectionne-en un autre si possible.</p>
+          <p>L’ennemi est vaincu ! Sélectionnez-en un autre si possible.</p>
         </div>
       )}
     </div>

@@ -8,7 +8,7 @@
     "numberOfDice": 2,
     "applyTo": {
       "stat": "blindage",
-      "operation": "substract"
+      "operation": "subtract"
     }
   },
   "choices": [

@@ -77,6 +77,15 @@
   }
 }
 
+.orion-login-error {
+  margin-top: 12px;
+  color: #ff3860;
+  font-size: 0.95rem;
+  letter-spacing: 1px;
+  text-align: center;
+  text-shadow: 0 0 8px #ff3860;
+}
+
 // Succès : centré verticalement avec position absolue
 .orion-success-box {
   position: absolute;

@@ -9,7 +9,7 @@
   },
   "testChance": {
     "required": true,
-    "description": "Tentez votre chance. Lancez un dé : si le résultat est inférieur ou égal à votre score de Chance, vous réussissez le test. Sinon, vous échouez."
+    "description": "Tentez votre chance. Lancez deux dés : si le total est inférieur ou égal à votre score de Chance, vous réussissez le test. Sinon, vous échouez."
   },
   "choices": [
     { "label": "Test reussi...", "next": "132" },

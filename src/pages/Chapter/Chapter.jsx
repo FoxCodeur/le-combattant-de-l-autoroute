@@ -50,6 +50,7 @@ import { GiCharacter } from "react-icons/gi";
 import { FcRules } from "react-icons/fc";
 import { FaMapMarkedAlt, FaCarSide } from "react-icons/fa";
 import EndGameScreen from "../../components/EndGameScreen/EndGameScreen";
+import { getStatLabel } from "../../utils/statLabels";
 import OrionKeypad from "../../components/OrionKeyPads/OrionKeyPads";
 
 // === MODIF FoxCodeur : Ajout du son de page tournée à chaque changement de chapitre ===
@@ -254,20 +255,14 @@ const Chapter = () => {
         chance: "/images/icons/chance.png",
         blindage: "/images/icons/blindage.png",
       };
-      const statLabels = {
-        endurance: "Endurance",
-        habilete: "HABILETÉ",
-        chance: "Chance",
-        blindage: "Blindage",
-      };
 
       addNotifications([
         {
           stat,
-          type: operation === "subtract" ? "loss" : "gain",
-          value: total,
+          type: stat,
+          value: operation === "subtract" ? -total : total,
           icon: statIcons[stat] || "",
-          label: statLabels[stat] || stat,
+          label: getStatLabel(stat),
         },
       ]);
       setCharacterData(updatedCharacter);

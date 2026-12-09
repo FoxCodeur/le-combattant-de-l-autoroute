@@ -1,5 +1,6 @@
 import React from "react";
 import defaultPicture from "../../assets/images/defaultPicture.webp";
+import { getStatLabel } from "../../utils/statLabels";
 import "./CharacterSheet.scss";
 
 const CharacterSheet = ({ data }) => {
@@ -17,7 +18,7 @@ const CharacterSheet = ({ data }) => {
         <h3>Caractéristiques</h3>
         <ul>
           <li>
-            <strong>Habilete :</strong> {data.caractéristiques.habilete}
+            <strong>Habileté :</strong> {data.caractéristiques.habilete}
           </li>
           <li>
             <strong>Endurance :</strong> {data.caractéristiques.endurance}
@@ -41,7 +42,7 @@ const CharacterSheet = ({ data }) => {
           {data.équipement &&
             Object.entries(data.équipement).map(([key, value]) => (
               <li key={key}>
-                <strong>{key.replace(/_/g, " ")} :</strong> {value}
+                <strong>{getStatLabel(key)} :</strong> {value}
               </li>
             ))}
         </ul>
@@ -53,7 +54,7 @@ const CharacterSheet = ({ data }) => {
           {data.interceptor &&
             Object.entries(data.interceptor).map(([key, value]) => (
               <li key={key}>
-                <strong>{key.replace(/_/g, " ")} :</strong> {value}
+                <strong>{getStatLabel(key)} :</strong> {value}
               </li>
             ))}
         </ul>
@@ -65,7 +66,7 @@ const CharacterSheet = ({ data }) => {
           {data.accessoires &&
             Object.entries(data.accessoires).map(([key, value]) => (
               <li key={key}>
-                <strong>{key.replace(/_/g, " ")} :</strong> {value}
+                <strong>{getStatLabel(key)} :</strong> {value}
               </li>
             ))}
         </ul>

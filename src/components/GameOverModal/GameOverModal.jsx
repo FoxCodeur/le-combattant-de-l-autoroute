@@ -28,6 +28,10 @@ const GameOverModal = ({ visible, onNewGame }) => {
           alt="Game Over"
           className="gameover-image"
         />
+        <p className="gameover-message">
+          Votre endurance ou le blindage de l&apos;Interceptor est tombé à
+          zéro… L&apos;aventure s&apos;arrête ici.
+        </p>
         {onNewGame && (
           <button className="gameover-newgame-btn" onClick={onNewGame}>
             Nouvelle partie

@@ -9,7 +9,7 @@
   },
   "testChance": {
     "required": true,
-    "description": "Tentez votre Chance. Si le total des deux dés est inférieur ou égal, test réussi. Sinon, vous échouez."
+    "description": "Tentez votre Chance. Si le total des deux dés est inférieur ou égal à votre score, test réussi. Sinon, vous échouez."
   },
   "choices": [
     { "label": "Test reussi...", "next": "409" },

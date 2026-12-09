@@ -7,6 +7,7 @@ import doorUnlockSound from "../../assets/sons/doorUnlock.mp3";
 const OrionLoginPanel = () => {
   const [value, setValue] = useState("");
   const [success, setSuccess] = useState(false);
+  const [error, setError] = useState("");
   const audioRef = useRef(null);
   const unlockRef = useRef(null);
   const navigate = useNavigate();
@@ -27,6 +28,9 @@ const OrionLoginPanel = () => {
   const handleLogin = () => {
     if (value === "4241") {
       setSuccess(true);
+      setError("");
+    } else {
+      setError("Code incorrect — accès refusé.");
     }
   };
 
@@ -75,6 +79,7 @@ const OrionLoginPanel = () => {
           >
             LOGIN
           </button>
+          {error && <p className="orion-login-error">{error}</p>}
         </>
       )}
     </div>

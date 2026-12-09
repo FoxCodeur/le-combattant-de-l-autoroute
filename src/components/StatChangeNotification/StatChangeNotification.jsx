@@ -1,4 +1,5 @@
 import React from "react";
+import { getStatLabel } from "../../utils/statLabels";
 import "./StatChangeNotification.scss";
 
 export default function StatChangeNotification({ notifications }) {
@@ -6,11 +7,9 @@ export default function StatChangeNotification({ notifications }) {
   return (
     <div className="stat-change-notification">
       {notifications.map((notif) => {
-        // Met la première lettre en majuscule
-        const type =
-          notif.type.charAt(0).toUpperCase() +
-          notif.type.slice(1).toLowerCase();
-        const isPositive = notif.value > 0;
+        // Libellé propre (ex. « Trousse de secours ») au lieu de la clé brute
+        const type = getStatLabel(notif.type);
+        const isPositive = notif.value >= 0;
         return (
           <div
             key={notif.id}

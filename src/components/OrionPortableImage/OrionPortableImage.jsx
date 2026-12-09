@@ -27,13 +27,9 @@ const OrionPortableImage = () => {
     }
   };
 
-  const handleLogin = (value) => {
-    if (value === "1234") {
-      alert("Accès autorisé !");
-    } else {
-      alert("Accès refusé !");
-    }
-  };
+  // La validation du code est gérée par OrionLoginPanel (code 4241) :
+  // ce callback ne sert qu'à lever la veille, il ne valide rien lui-même.
+  const handleLogin = () => {};
 
   return (
     <div className="orion-portable-container" onClick={handleClick}>

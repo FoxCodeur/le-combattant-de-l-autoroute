@@ -1,15 +1,13 @@
-import React, { useEffect } from "react";
+import React from "react";
 import DiceRoll from "../../../components/DiceRoll/DiceRoll";
 import { getStatLabel } from "../../../utils/statLabels";
-import { playSound } from "../../../utils/playSound";
-import successSound from "../../../assets/sons/success.mp3";
 
 // ============================================================
 // DiceTestSection — section "test de dés" du chapitre.
 // Extrait de Chapter.jsx (IIFE du diceRoll) + Action 2 :
 //   - badge Réussi/Échoué animé (apparition en cascade)
-//   - son de succès quand le test est réussi (une seule fois)
 //   - le panneau de résultat conserve role="status" / aria-live
+// (Aucun son au lancer de dés : feedback purement visuel.)
 // ============================================================
 const DiceTestSection = ({
   chapterDiceRoll,
@@ -34,13 +32,6 @@ const DiceTestSection = ({
       ? diceTotal <= targetScore
       : null;
   const numberOfDice = chapterDiceRoll.numberOfDice || 2;
-
-  // Son de succès quand le test est réussi (et seulement à ce moment-là)
-  useEffect(() => {
-    if (isSuccess === true) {
-      playSound(successSound, 0.4);
-    }
-  }, [isSuccess]);
 
   return (
     <section

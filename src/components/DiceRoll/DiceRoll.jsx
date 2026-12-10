@@ -1,7 +1,5 @@
 import React, { useState, useRef, useEffect, useCallback } from "react";
 import gsap from "gsap";
-import { playSound } from "../../utils/playSound";
-import mouseClickSound from "../../assets/sons/mouse-click.mp3";
 import "./DiceRoll.scss";
 
 // Durée du suspense pendant lequel les faces défilent aléatoirement
@@ -13,10 +11,10 @@ const prefersReducedMotion = () =>
   window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 // ============================================================
-// DiceRoll — lancer de dés avec feedback visuel et sonore
+// DiceRoll — lancer de dés avec feedback visuel
 // ------------------------------------------------------------
-// - Au clic : son de clic + les faces défilent aléatoirement
-//   pendant ~900 ms (suspense), dés animés en rotation GSAP.
+// - Au clic : les faces défilent aléatoirement pendant
+//   ~900 ms (suspense), dés animés en rotation GSAP.
 // - À l'arrêt : rebond d'atterrissage sur les faces finales,
 //   puis onResult(total) est appelé.
 // - Cleanup complet des timers/tweens au démontage.
@@ -49,7 +47,6 @@ const DiceRoll = ({ numberOfDice = 2, onResult, disabled = false }) => {
   const rollDice = useCallback(() => {
     if (rolling || disabled) return;
     setRolling(true);
-    playSound(mouseClickSound, 0.4);
 
     const results = Array.from(
       { length: numberOfDice },

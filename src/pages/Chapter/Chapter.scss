@@ -265,13 +265,34 @@
     font-weight: 700;
     letter-spacing: 0.06em;
     text-transform: uppercase;
+    // Action 2 : apparition animée du badge de résultat
+    animation: dice-badge-pop 0.45s cubic-bezier(0.34, 1.56, 0.64, 1) both;
 
     &.is-success {
       background: #178a3c;
+      box-shadow: 0 0 0 3px rgba(23, 138, 60, 0.25);
     }
 
     &.is-failure {
       background: #c51f2d;
+      box-shadow: 0 0 0 3px rgba(197, 31, 45, 0.22);
+    }
+  }
+
+  @keyframes dice-badge-pop {
+    0% {
+      opacity: 0;
+      transform: scale(0.6) translateY(6px);
+    }
+    100% {
+      opacity: 1;
+      transform: scale(1) translateY(0);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .dice-test-badge {
+      animation: none;
     }
   }
 

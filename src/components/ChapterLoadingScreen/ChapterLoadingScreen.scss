@@ -46,6 +46,30 @@
   }
 }
 
+// Vibration finale discrète ("moteur qui tremble") déclenchée dès 90 %
+.is-finishing .chapter-loading-screen__image {
+  animation: none;
+  animation: vibrate 0.35s linear infinite;
+}
+
+@keyframes vibrate {
+  0% {
+    transform: translateX(0) rotate(0deg);
+  }
+  25% {
+    transform: translateX(-2px) rotate(-0.4deg);
+  }
+  50% {
+    transform: translateX(2px) rotate(0.4deg);
+  }
+  75% {
+    transform: translateX(-1px) rotate(-0.2deg);
+  }
+  100% {
+    transform: translateX(0) rotate(0deg);
+  }
+}
+
 .chapter-loading-screen__progress {
   width: min(560px, 88vw);
   height: 10px;
@@ -88,7 +112,8 @@
   .chapter-loading-screen__bar {
     transition: none;
   }
-  .chapter-loading-screen__image {
+  .chapter-loading-screen__image,
+  .is-finishing .chapter-loading-screen__image {
     animation: none;
   }
 }

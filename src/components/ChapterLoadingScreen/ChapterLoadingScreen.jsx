@@ -45,8 +45,14 @@ const ChapterLoadingScreen = ({ combatType, duration = 1800, onComplete }) => {
 
   if (!imageSrc) return null;
 
+  const isFinishing = progress >= 90;
+
   return (
-    <div className="chapter-loading-screen" role="status" aria-live="polite">
+    <div
+      className={`chapter-loading-screen${isFinishing ? " is-finishing" : ""}`}
+      role="status"
+      aria-live="polite"
+    >
       <img
         src={imageSrc}
         alt="Image de chargement du combat"

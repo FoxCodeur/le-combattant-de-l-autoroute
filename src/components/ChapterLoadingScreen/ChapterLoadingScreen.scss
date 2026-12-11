@@ -46,7 +46,7 @@
   }
 }
 
-// Vibration finale discrète ("moteur qui tremble") déclenchée dès 90 %
+// Vibration finale discrète ("moteur qui tremble") déclenchée dès 75 %
 .is-finishing .chapter-loading-screen__image {
   animation: none;
   animation: vibrate 0.35s linear infinite;

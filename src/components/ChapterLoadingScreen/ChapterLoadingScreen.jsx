@@ -36,16 +36,17 @@ const ChapterLoadingScreen = ({ combatType, duration = 1800, onComplete }) => {
   }, [duration]);
 
   // Quand la barre atteint 100 %, on signale au parent de masquer l'écran
+  // (la vibration de fin se prolonge pendant ce délai)
   useEffect(() => {
     if (progress >= 100 && onComplete) {
-      const t = setTimeout(onComplete, 300);
+      const t = setTimeout(onComplete, 700);
       return () => clearTimeout(t);
     }
   }, [progress, onComplete]);
 
   if (!imageSrc) return null;
 
-  const isFinishing = progress >= 90;
+  const isFinishing = progress >= 75;
 
   return (
     <div

@@ -76,11 +76,27 @@
   opacity: 1;
 }
 
-// Dès le déclenchement, le texte DOM disparaît : les particules canvas
-// prennent le relais (rendu "désagrégation" — voir JSX)
-.is-disintegrating .chapter-loading-screen__announce {
-  visibility: hidden;
-  transition: none;
+// Désagrégation : chaque lettre dérive, tourne et s'efface (délai décalé)
+.chapter-loading-screen__announce-char {
+  display: inline-block;
+}
+
+.is-disintegrating .chapter-loading-screen__announce-char {
+  animation: announce-char-dust 0.9s ease-out both;
+  animation-delay: var(--d, 0ms);
+}
+
+@keyframes announce-char-dust {
+  0% {
+    opacity: 1;
+    transform: translate(0, 0) rotate(0deg);
+    filter: blur(0);
+  }
+  100% {
+    opacity: 0;
+    transform: translate(var(--dx, 0px), var(--dy, -30px)) rotate(var(--r, 0deg));
+    filter: blur(3px);
+  }
 }
 
 // À 100 % : l'image fond seule (temps 1), opacité pure sans zoom/flou

@@ -39,12 +39,12 @@ const ChapterLoadingScreen = ({ combatType, duration = 1800, onComplete }) => {
   // Séquence finale après 100 % (4 temps) :
   //  1. l'image fond seule (~0,35 s)
   //  2. le texte d'annonce apparaît dans le noir (dès ~0,45 s, ~0,35 s)
-  //  3. le texte tient ~0,7 s
+  //  3. le texte tient ~1,6 s (le temps de le lire)
   //  4. tout l'écran fond vers le chapitre (~0,3 s), puis onComplete
   useEffect(() => {
     if (progress >= 100 && onComplete) {
-      const leaveTimer = setTimeout(() => setIsLeaving(true), 1500);
-      const doneTimer = setTimeout(onComplete, 1800);
+      const leaveTimer = setTimeout(() => setIsLeaving(true), 2400);
+      const doneTimer = setTimeout(onComplete, 2700);
       return () => {
         clearTimeout(leaveTimer);
         clearTimeout(doneTimer);

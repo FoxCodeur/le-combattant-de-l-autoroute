@@ -13,6 +13,7 @@ import EndGameScreen from "../../components/EndGameScreen/EndGameScreen";
 import OrionKeypad from "../../components/OrionKeyPads/OrionKeyPads";
 import OrionPortableImage from "../../components/OrionPortableImage/OrionPortableImage";
 import StatBox from "../../components/StatBox/StatBox";
+import ChapterLoadingScreen from "../../components/ChapterLoadingScreen/ChapterLoadingScreen";
 import enduranceIcon from "../../assets/images/endurance-up.png";
 import blindageIcon from "../../assets/images/blindage-up.png";
 import interceptorPortrait from "../../assets/images/interceptor.webp";
@@ -55,6 +56,7 @@ const Chapter = () => {
   const [isMapOpen, setIsMapOpen] = useState(false);
   const [isVehiculeOpen, setIsVehiculeOpen] = useState(false);
   const [isHit, setIsHit] = useState(false);
+  const [showCombatLoading, setShowCombatLoading] = useState(false);
 
   const { notifications, addNotifications } = useContext(
     StatNotificationContext
@@ -76,6 +78,15 @@ const Chapter = () => {
     setHasRolled(false);
     setIsGameOver(false);
   }, [id, fetchChapter]);
+
+  // Pour les chapitres de combat, on affiche une page de chargement
+  // dédiée (image du type de combat + barre de progression) avant
+  // que le chapitre soit considéré comme affiché.
+  useEffect(() => {
+    if (!loading && !error && chapterData && chapterData.combat) {
+      setShowCombatLoading(true);
+    }
+  }, [loading, error, chapterData]);
 
   // Modificateurs narratifs du chapitre (une seule fois par chapitre)
   useEffect(() => {
@@ -337,6 +348,13 @@ const Chapter = () => {
       style={{ position: "relative" }}
     >
       {modals}
+
+      {showCombatLoading && chapterData?.combat && (
+        <ChapterLoadingScreen
+          combatType={chapterData.combat.type}
+          onComplete={() => setShowCombatLoading(false)}
+        />
+      )}
 
       {loading && <p className="loading-message">Chargement du chapitre...</p>}
       {error && <div className="error-message">Erreur : {error}</div>}

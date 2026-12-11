@@ -1,0 +1,65 @@
+@import url("https://fonts.googleapis.com/css2?family=Oswald:wght@600&display=swap");
+
+.chapter-loading-screen {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2rem;
+  background: rgba(0, 0, 0, 0.92);
+  font-family: "Oswald", sans-serif;
+}
+
+.chapter-loading-screen__image {
+  max-height: 45vh;
+  max-width: 85vw;
+  object-fit: contain;
+  filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.25));
+}
+
+.chapter-loading-screen__progress {
+  width: min(560px, 88vw);
+  height: 10px;
+  background: #1a1a1a;
+  border: 2px solid #ffcc00;
+  border-radius: 5px;
+  overflow: hidden;
+}
+
+.chapter-loading-screen__bar {
+  height: 100%;
+  width: 0%;
+  background: #ffcc00;
+  border-radius: 3px;
+  box-shadow: 0 0 12px rgba(255, 204, 0, 0.6);
+  transition: width 0.08s linear;
+}
+
+.chapter-loading-screen__percent {
+  display: block;
+  margin-top: 0.75rem;
+  color: #ffcc00;
+  font-size: 1.25rem;
+  letter-spacing: 0.1em;
+}
+
+@media (max-width: 600px) {
+  .chapter-loading-screen__image {
+    max-height: 35vh;
+  }
+  .chapter-loading-screen__progress {
+    width: min(320px, 92vw);
+  }
+  .chapter-loading-screen__percent {
+    font-size: 1rem;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .chapter-loading-screen__bar {
+    transition: none;
+  }
+}

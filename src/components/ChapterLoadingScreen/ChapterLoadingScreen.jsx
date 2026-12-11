@@ -15,6 +15,7 @@ const COMBAT_IMAGES = {
 
 const ChapterLoadingScreen = ({ combatType, duration = 1800, onComplete }) => {
   const [progress, setProgress] = useState(0);
+  const [isLeaving, setIsLeaving] = useState(false);
   const imageSrc = COMBAT_IMAGES[combatType] || null;
 
   // Animation de progression 0 -> 100 % sur `duration` ms
@@ -35,13 +36,19 @@ const ChapterLoadingScreen = ({ combatType, duration = 1800, onComplete }) => {
     return () => cancelAnimationFrame(rafId);
   }, [duration]);
 
-  // À 100 % : l'image fond et l'annonce du combat prend sa place,
-  // puis on signale au parent de masquer l'écran (la vibration de fin
-  // se prolonge pendant le début de ce délai)
+  // Séquence finale après 100 % (4 temps) :
+  //  1. l'image fond seule (~0,35 s)
+  //  2. le texte d'annonce apparaît dans le noir (dès ~0,45 s, ~0,35 s)
+  //  3. le texte tient ~0,7 s
+  //  4. tout l'écran fond vers le chapitre (~0,3 s), puis onComplete
   useEffect(() => {
     if (progress >= 100 && onComplete) {
-      const t = setTimeout(onComplete, 1200);
-      return () => clearTimeout(t);
+      const leaveTimer = setTimeout(() => setIsLeaving(true), 1500);
+      const doneTimer = setTimeout(onComplete, 1800);
+      return () => {
+        clearTimeout(leaveTimer);
+        clearTimeout(doneTimer);
+      };
     }
   }, [progress, onComplete]);
 
@@ -52,7 +59,7 @@ const ChapterLoadingScreen = ({ combatType, duration = 1800, onComplete }) => {
 
   return (
     <div
-      className={`chapter-loading-screen${isFinishing ? " is-finishing" : ""}${isDone ? " is-done" : ""}`}
+      className={`chapter-loading-screen${isFinishing ? " is-finishing" : ""}${isDone ? " is-done" : ""}${isLeaving ? " is-leaving" : ""}`}
       role="status"
       aria-live="polite"
     >

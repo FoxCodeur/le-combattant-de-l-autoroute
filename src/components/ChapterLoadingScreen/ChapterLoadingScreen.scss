@@ -11,6 +11,13 @@
   gap: 2rem;
   background: rgba(0, 0, 0, 0.92);
   font-family: "Oswald", sans-serif;
+  transition: opacity 0.3s ease;
+}
+
+// Sortie finale : tout l'écran fond vers le chapitre
+.chapter-loading-screen.is-leaving {
+  opacity: 0;
+  pointer-events: none;
 }
 
 .chapter-loading-screen__stage {
@@ -27,10 +34,7 @@
   max-width: 85vw;
   object-fit: contain;
   filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.25));
-  transition:
-    opacity 0.4s ease,
-    transform 0.4s ease,
-    filter 0.4s ease;
+  transition: opacity 0.35s ease;
   animation:
     load-in 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards,
     float 3.5s ease-in-out 1.8s infinite;
@@ -51,36 +55,29 @@
     2px 2px 0 #000000,
     0 0 18px rgba(0, 0, 0, 0.85);
   opacity: 0;
-  visibility: hidden;
-  transform: translateY(12px);
+  transform: translateY(8px);
   transition:
-    opacity 0.4s ease,
-    transform 0.4s ease,
-    visibility 0s linear 0.4s;
+    opacity 0.35s ease,
+    transform 0.35s ease;
 }
 
 .chapter-loading-screen__announce-word {
   color: #ffcc00;
 }
 
-// À 100 % : l'image fond (opacité + zoom + flou) pendant que le texte
-// d'annonce apparaît au centre, sans saut de mise en page (même zone)
+// À 100 % : l'image fond seule (temps 1), opacité pure sans zoom/flou
 .is-done .chapter-loading-screen__image {
   animation: none;
   opacity: 0;
-  transform: scale(1.05);
-  filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.25)) blur(3px);
   pointer-events: none;
 }
 
+// Temps 2 : le texte apparaît dans le noir, après la disparition complète
+// de l'image (délai de 0,45 s), en fondu + légère montée
 .is-done .chapter-loading-screen__announce {
   opacity: 1;
-  visibility: visible;
   transform: translateY(0);
-  transition-delay:
-    0.15s,
-    0.15s,
-    0s;
+  transition-delay: 0.45s, 0.45s;
 }
 
 .is-done .chapter-loading-screen__progress {
@@ -141,6 +138,7 @@
   border: 2px solid #ffcc00;
   border-radius: 5px;
   overflow: hidden;
+  transition: opacity 0.35s ease;
 }
 
 .chapter-loading-screen__bar {
@@ -188,14 +186,14 @@
     animation: none;
   }
   .chapter-loading-screen__image,
-  .chapter-loading-screen__announce {
+  .chapter-loading-screen__announce,
+  .chapter-loading-screen {
     transition: opacity 0.2s ease;
   }
   .chapter-loading-screen__announce {
     transform: none;
   }
-  .is-done .chapter-loading-screen__image {
-    transform: none;
-    filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.25));
+  .is-done .chapter-loading-screen__announce {
+    transition-delay: 0s, 0s;
   }
 }

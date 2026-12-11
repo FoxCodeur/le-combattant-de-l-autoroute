@@ -9,7 +9,7 @@ import "./ChapterLoadingScreen.scss";
  */
 const COMBAT_IMAGES = {
   tir: "/images/loading-combat-arme-à-feu.webp",
-  motorisé: "/images/loading-combat-voiture.webp",
+  motorisé: "/images/loading-combat-vehicule.png",
   "corps-à-corps": "/images/loading-combat-rapproché.webp",
 };
 

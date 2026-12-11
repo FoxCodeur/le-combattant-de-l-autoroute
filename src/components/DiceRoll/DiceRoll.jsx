@@ -2,13 +2,13 @@ import React, { useState, useRef } from "react";
 import gsap from "gsap";
 import "./DiceRoll.scss";
 
-const DiceRoll = ({ numberOfDice = 2, onResult }) => {
+const DiceRoll = ({ numberOfDice = 2, onResult, disabled = false }) => {
   const [diceResults, setDiceResults] = useState(Array(numberOfDice).fill(1));
   const [rolling, setRolling] = useState(false);
   const diceRefs = useRef([]);
 
   const rollDice = () => {
-    if (rolling) return;
+    if (rolling || disabled) return;
 
     setRolling(true);
 
@@ -60,7 +60,11 @@ const DiceRoll = ({ numberOfDice = 2, onResult }) => {
 
   return (
     <div className="dice-roll">
-      <button className="roll-button" onClick={rollDice} disabled={rolling}>
+      <button
+        className="roll-button"
+        onClick={rollDice}
+        disabled={rolling || disabled}
+      >
         {rolling ? "Lancer en cours..." : "Lancer les dés"}
       </button>
 

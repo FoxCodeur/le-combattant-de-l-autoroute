@@ -1,90 +1,87 @@
-import React, { useState, useEffect } from "react";
+import React, { useState, useContext } from "react";
 import DiceRoll from "../DiceRoll/DiceRoll";
 import CombatEnnemis from "../CombatEnnemis/CombatEnnemis";
-import "./Combat.scss"; // Assurez-vous que ce fichier est bien importé
+import CombatContext from "../../context/CombatContext";
+import CombatProvider, {
+  isMotorizedType,
+} from "../../context/CombatProvider";
+import { playSound } from "../../utils/playSound";
+import "./Combat.scss";
 
-// Fonction utilitaire pour jouer un son
-const playSound = (url) => {
-  const audio = new window.Audio(url);
-  audio.volume = 0.5;
-  audio.play();
+// ============================================================
+// Combat
+// ------------------------------------------------------------
+// Wrapper fin : monte <CombatProvider> qui centralise l'état
+// du combat (ennemis, ennemi actif, fin de combat), puis rend
+// <CombatInner> qui consomme le contexte.
+// API externe INCHANGÉE : { combatData, characterData,
+// setCharacterData, onEnd, onPlayerHit }.
+// ============================================================
+
+/** Libellé de la statistique endommagée selon le type de combat. */
+const getDamageTargetLabel = (motorized) =>
+  motorized ? "Blindage" : "Endurance";
+
+/** Lance 2 dés (utilisé pour l'ennemi). */
+const rollTwoDice = () =>
+  Math.floor(Math.random() * 6 + 1) + Math.floor(Math.random() * 6 + 1);
+
+/**
+ * Calcule les scores joueur/ennemi d'un round.
+ * - tir / corps-à-corps : dé du joueur + habileté (défenseur inclus)
+ * - motorisé            : dé du joueur + puissance de feu du véhicule
+ */
+const computeScores = (type, playerDice, enemyDice, characterData, enemy) => {
+  if (isMotorizedType(type)) {
+    const puissanceVehicule =
+      characterData.interceptor &&
+      typeof characterData.interceptor.puissance_De_Feu === "number"
+        ? characterData.interceptor.puissance_De_Feu
+        : 0;
+    return {
+      playerVal: playerDice + puissanceVehicule,
+      enemyVal: enemyDice + (enemy.puissance ?? 0),
+    };
+  }
+  // tir et corps-à-corps : même formule (habileté des deux côtés)
+  return {
+    playerVal: playerDice + (characterData.caractéristiques.habilete ?? 0),
+    enemyVal: enemyDice + (enemy.habilete ?? 0),
+  };
 };
 
-const Combat = ({
+const CombatInner = ({
   combatData,
   characterData,
   setCharacterData,
-  onEnd,
   onPlayerHit,
 }) => {
-  const { type, ennemis, modificateursCombat, diceRoll, issue } = combatData;
+  const { type, modificateursCombat, diceRoll, issue } = combatData;
+  const motorized = isMotorizedType(type);
 
-  // Initialisation de l'état des ennemis (blindage/endurance en cours, etc)
-  const [enemies, setEnemies] = useState(
-    ennemis.map((e) => ({
-      ...e,
-      currentEndurance: e.endurance,
-      currentBlindage: e.blindage,
-      dead: false,
-      lostHp: 0,
-    }))
-  );
+  const {
+    enemies,
+    activeEnemyIdx: activeIdx,
+    selectEnemy,
+    damageEnemy,
+    combatOver,
+    combatOutcome,
+    endCombat,
+  } = useContext(CombatContext);
 
-  // Trouver le premier ennemi vivant pour initialiser le combat
-  const getFirstAliveIdx = (arr) =>
-    arr.findIndex((e) =>
-      type &&
-      (type.trim().toLowerCase() === "motorisé" ||
-        type.trim().toLowerCase() === "motorise")
-        ? (e.currentBlindage ?? e.blindage) > 0
-        : (e.currentEndurance ?? e.endurance) > 0
-    );
-
-  const getDamageTargetLabel = () => {
-    const typeTrimmed = type ? type.trim().toLowerCase() : "";
-    return typeTrimmed === "motorisé" || typeTrimmed === "motorise"
-      ? "Blindage"
-      : "Endurance";
-  };
-
-  const [activeIdx, setActiveIdx] = useState(getFirstAliveIdx(ennemis));
   const [roundResult, setRoundResult] = useState(null);
-  const [combatResult, setCombatResult] = useState(null);
-  const [alreadyNavigated, setAlreadyNavigated] = useState(false);
 
-  // Vérifie si tous les ennemis sont morts pour finir le combat
-  useEffect(() => {
-    if (!alreadyNavigated) {
-      const allDead = enemies.every((e) =>
-        type &&
-        (type.trim().toLowerCase() === "motorisé" ||
-          type.trim().toLowerCase() === "motorise")
-          ? (e.currentBlindage ?? e.blindage) <= 0
-          : (e.currentEndurance ?? e.endurance) <= 0
-      );
-      if (allDead) {
-        setCombatResult("success");
-        setAlreadyNavigated(true);
-        if (onEnd) onEnd("success");
-      }
-    }
-  }, [enemies, alreadyNavigated, type, onEnd]);
-
-  // Sélection d'un ennemi à attaquer
+  // Sélection d'un ennemi à attaquer (via le contexte)
   const handleSelect = (idx) => {
-    if (enemies[idx].dead) return;
-    setActiveIdx(idx);
+    if (enemies[idx]?.dead) return;
+    selectEnemy(idx);
     setRoundResult(null);
   };
 
   // Dégâts sur le joueur (blindage véhicule si motorisé, sinon endurance)
   const damagePlayer = (value) => {
-    let updatedCharacter = JSON.parse(JSON.stringify(characterData));
-    if (
-      type &&
-      (type.trim().toLowerCase() === "motorisé" ||
-        type.trim().toLowerCase() === "motorise")
-    ) {
+    const updatedCharacter = JSON.parse(JSON.stringify(characterData));
+    if (motorized) {
       if (
         updatedCharacter.interceptor &&
         updatedCharacter.interceptor.blindage > 0
@@ -107,94 +104,35 @@ const Combat = ({
     }
     setCharacterData(updatedCharacter);
 
-    // Nouvelle logique : mort si blindage tombe à 0 en motorisé, sinon si endurance à 0
-    if (
-      type &&
-      (type.trim().toLowerCase() === "motorisé" ||
-        type.trim().toLowerCase() === "motorise")
-    ) {
-      if (
-        updatedCharacter.interceptor &&
+    // Défaite : blindage à 0 en motorisé, sinon endurance à 0.
+    // endCombat notifie le parent (onEnd) une seule fois.
+    const isDefeated = motorized
+      ? updatedCharacter.interceptor &&
         updatedCharacter.interceptor.blindage <= 0
-      ) {
-        setCombatResult("failure");
-        if (onEnd) onEnd("failure");
-      }
-    } else {
-      if (updatedCharacter.caractéristiques.endurance <= 0) {
-        setCombatResult("failure");
-        if (onEnd) onEnd("failure");
-      }
+      : updatedCharacter.caractéristiques.endurance <= 0;
+    if (isDefeated) {
+      endCombat("failure");
     }
-  };
-
-  // Dégâts sur l'ennemi (blindage si motorisé, sinon endurance)
-  const damageEnemy = (idx, value) => {
-    setEnemies((prev) =>
-      prev.map((e, i) => {
-        if (i !== idx) return e;
-        if (
-          type &&
-          (type.trim().toLowerCase() === "motorisé" ||
-            type.trim().toLowerCase() === "motorise") &&
-          e.currentBlindage !== undefined
-        ) {
-          const nextBlindage = Math.max(0, e.currentBlindage - value);
-          return {
-            ...e,
-            currentBlindage: nextBlindage,
-            dead: nextBlindage <= 0,
-            lostHp: value,
-          };
-        } else {
-          const nextEndurance = Math.max(0, e.currentEndurance - value);
-          return {
-            ...e,
-            currentEndurance: nextEndurance,
-            dead: nextEndurance <= 0,
-            lostHp: value,
-          };
-        }
-      })
-    );
-    setTimeout(() => {
-      setEnemies((prev) =>
-        prev.map((e, i) => (i === idx ? { ...e, lostHp: 0 } : e))
-      );
-    }, 600);
   };
 
   // Gestion du round de combat (résolution du jet de dés)
   const handleRound = (playerDice) => {
-    if (enemies[activeIdx]?.dead || combatResult) return;
+    if (enemies[activeIdx]?.dead || combatOver) return;
     const enemy = enemies[activeIdx];
-    const enemyDice =
-      Math.floor(Math.random() * 6 + 1) + Math.floor(Math.random() * 6 + 1);
+    const enemyDice = rollTwoDice();
 
-    let playerVal, enemyVal;
-    const typeTrimmed = type ? type.trim().toLowerCase() : "";
-
-    // Calcul des scores selon le type de combat
-    if (typeTrimmed === "tir") {
-      playerVal = playerDice + (characterData.caractéristiques.habilete ?? 0);
-      enemyVal = enemyDice + (enemy.habilete ?? 0);
-    } else if (typeTrimmed === "motorisé" || typeTrimmed === "motorise") {
-      const puissanceVehicule =
-        characterData.interceptor &&
-        typeof characterData.interceptor.puissance_De_Feu === "number"
-          ? characterData.interceptor.puissance_De_Feu
-          : 0;
-      playerVal = playerDice + puissanceVehicule;
-      enemyVal = enemyDice + (enemy.puissance ?? 0);
-    } else {
-      playerVal = playerDice + (characterData.caractéristiques.habilete ?? 0);
-      enemyVal = enemyDice + (enemy.habilete ?? 0);
-    }
+    const { playerVal, enemyVal } = computeScores(
+      type,
+      playerDice,
+      enemyDice,
+      characterData,
+      enemy
+    );
 
     // Détermination du résultat du round, gestion du cas d'égalité (aucun dégât)
     const enemyDamage = modificateursCombat?.degatsAdversaire ?? 2;
     const playerDamage = modificateursCombat?.degatsJoueur ?? 2;
-    const targetLabel = getDamageTargetLabel();
+    const targetLabel = getDamageTargetLabel(motorized);
 
     if (playerVal > enemyVal) {
       damageEnemy(activeIdx, enemyDamage);
@@ -231,24 +169,25 @@ const Combat = ({
     }
   };
 
-  // Affichage si combat terminé (victoire/défaite)
-  if (combatResult) {
+  // Affichage si combat terminé (victoire/défaite, via le contexte)
+  if (combatOver && combatOutcome) {
     return (
       <div className="combat-end">
         <p>
-          {combatResult === "success" ? issue.success.text : issue.failure.text}
+          {combatOutcome === "success"
+            ? issue.success.text
+            : issue.failure.text}
         </p>
       </div>
     );
   }
 
   const canFight = enemies[activeIdx] && !enemies[activeIdx].dead;
-  const typeCombat = type ? type.trim().toLowerCase() : "";
   const enemy = enemies[activeIdx];
 
   // Récapitulatif affiché sous les dés, dépend du type de combat
   let recapStats;
-  if (typeCombat === "motorisé" || typeCombat === "motorise") {
+  if (motorized) {
     recapStats = (
       <>
         <strong>Blindage véhicule :</strong>{" "}
@@ -327,6 +266,31 @@ const Combat = ({
         </div>
       )}
     </div>
+  );
+};
+
+/**
+ * Combat — composant public (API inchangée).
+ * Monte <CombatProvider> qui centralise l'état du combat et
+ * transmet le résultat via onEnd (une seule fois, garanti par
+ * le provider).
+ */
+const Combat = ({
+  combatData,
+  characterData,
+  setCharacterData,
+  onEnd,
+  onPlayerHit,
+}) => {
+  return (
+    <CombatProvider combatData={combatData} onCombatEnd={onEnd}>
+      <CombatInner
+        combatData={combatData}
+        characterData={characterData}
+        setCharacterData={setCharacterData}
+        onPlayerHit={onPlayerHit}
+      />
+    </CombatProvider>
   );
 };
 

@@ -66,8 +66,14 @@
 }
 
 .chapter-loading-screen__canvas {
-  grid-area: 1 / 1;
+  position: absolute;
+  z-index: 2;
+  opacity: 0;
   pointer-events: none;
+}
+
+.is-disintegrating .chapter-loading-screen__canvas {
+  opacity: 1;
 }
 
 // Dès le déclenchement, le texte DOM disparaît : les particules canvas

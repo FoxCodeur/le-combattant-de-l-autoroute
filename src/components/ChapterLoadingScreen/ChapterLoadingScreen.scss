@@ -18,6 +18,32 @@
   max-width: 85vw;
   object-fit: contain;
   filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.25));
+  animation:
+    load-in 1.3s cubic-bezier(0.4, 0, 0.2, 1) forwards,
+    float 3s ease-in-out 1.3s infinite;
+}
+
+// Entrée : l'image "gagne" la page en remontant + grossissant
+@keyframes load-in {
+  0% {
+    transform: translateY(20px) scale(0.95);
+    opacity: 0;
+  }
+  100% {
+    transform: translateY(0) scale(1);
+    opacity: 1;
+  }
+}
+
+// Oscillation douce par la suite
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0) scale(1);
+  }
+  50% {
+    transform: translateY(-6px) scale(1);
+  }
 }
 
 .chapter-loading-screen__progress {
@@ -61,5 +87,8 @@
 @media (prefers-reduced-motion: reduce) {
   .chapter-loading-screen__bar {
     transition: none;
+  }
+  .chapter-loading-screen__image {
+    animation: none;
   }
 }

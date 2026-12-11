@@ -19,8 +19,8 @@
   object-fit: contain;
   filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.25));
   animation:
-    load-in 1.3s cubic-bezier(0.4, 0, 0.2, 1) forwards,
-    float 3s ease-in-out 1.3s infinite;
+    load-in 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards,
+    float 3.5s ease-in-out 1.8s infinite;
 }
 
 // Entrée : l'image "gagne" la page en remontant + grossissant
@@ -42,7 +42,7 @@
     transform: translateY(0) scale(1);
   }
   50% {
-    transform: translateY(-6px) scale(1);
+    transform: translateY(-8px) scale(1);
   }
 }
 

@@ -17,6 +17,7 @@ const ChapterLoadingScreen = ({ combatType, duration = 1800, onComplete }) => {
   const [progress, setProgress] = useState(0);
   const [isLeaving, setIsLeaving] = useState(false);
   const [isDisintegrating, setIsDisintegrating] = useState(false);
+  const [isShaking, setIsShaking] = useState(false);
   const announceRef = useRef(null);
   const onCompleteRef = useRef(onComplete);
   const finalTimersRef = useRef([]);
@@ -42,19 +43,21 @@ const ChapterLoadingScreen = ({ combatType, duration = 1800, onComplete }) => {
     return () => cancelAnimationFrame(rafId);
   }, [duration]);
 
-  // Séquence finale après 100 % (5 temps) :
-  //  1. l'image fond seule (~0,35 s)
-  //  2. le texte d'annonce apparaît dans le noir (dès ~0,45 s, ~0,35 s)
+  // Séquence finale après 100 % (6 temps) :
+  //  1. l'image s'efface presque complètement (~0,35 s), écran quasi noir
+  //  2. le texte surgit avec un impact (dès ~0,35 s, ~0,25 s)
   //  3. le texte tient ~1 s (le temps de le lire)
-  //  4. le texte se désagrège en particules (~0,6 s)
-  //  5. tout l'écran fond vers le chapitre (~0,3 s), puis onComplete
+  //  4. les lettres vibrent légèrement (~0,45 s)
+  //  5. le texte se désagrège (~0,9 s)
+  //  6. tout l'écran fond vers le chapitre (~0,3 s), puis onComplete
   useEffect(() => {
     if (progress < 100 || sequenceStartedRef.current) return;
     sequenceStartedRef.current = true;
     const timers = finalTimersRef.current;
-    timers.push(setTimeout(() => setIsDisintegrating(true), 1800));
-    timers.push(setTimeout(() => setIsLeaving(true), 2800));
-    timers.push(setTimeout(() => onCompleteRef.current?.(), 3100));
+    timers.push(setTimeout(() => setIsShaking(true), 1450));
+    timers.push(setTimeout(() => setIsDisintegrating(true), 1900));
+    timers.push(setTimeout(() => setIsLeaving(true), 2900));
+    timers.push(setTimeout(() => onCompleteRef.current?.(), 3200));
   }, [progress]);
 
   useEffect(() => {
@@ -69,7 +72,7 @@ const ChapterLoadingScreen = ({ combatType, duration = 1800, onComplete }) => {
 
   return (
     <div
-      className={`chapter-loading-screen${isFinishing ? " is-finishing" : ""}${isDone ? " is-done" : ""}${isDisintegrating ? " is-disintegrating" : ""}${isLeaving ? " is-leaving" : ""}`}
+      className={`chapter-loading-screen${isFinishing ? " is-finishing" : ""}${isDone ? " is-done" : ""}${isShaking ? " is-shaking" : ""}${isDisintegrating ? " is-disintegrating" : ""}${isLeaving ? " is-leaving" : ""}`}
       role="status"
       aria-live="polite"
     >

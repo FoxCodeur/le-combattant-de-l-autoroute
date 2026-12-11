@@ -35,11 +35,12 @@ const ChapterLoadingScreen = ({ combatType, duration = 1800, onComplete }) => {
     return () => cancelAnimationFrame(rafId);
   }, [duration]);
 
-  // Quand la barre atteint 100 %, on signale au parent de masquer l'écran
-  // (la vibration de fin se prolonge pendant ce délai)
+  // À 100 % : l'image fond et l'annonce du combat prend sa place,
+  // puis on signale au parent de masquer l'écran (la vibration de fin
+  // se prolonge pendant le début de ce délai)
   useEffect(() => {
     if (progress >= 100 && onComplete) {
-      const t = setTimeout(onComplete, 700);
+      const t = setTimeout(onComplete, 1200);
       return () => clearTimeout(t);
     }
   }, [progress, onComplete]);
@@ -47,22 +48,28 @@ const ChapterLoadingScreen = ({ combatType, duration = 1800, onComplete }) => {
   if (!imageSrc) return null;
 
   const isFinishing = progress >= 75;
+  const isDone = progress >= 100;
 
   return (
     <div
-      className={`chapter-loading-screen${isFinishing ? " is-finishing" : ""}`}
+      className={`chapter-loading-screen${isFinishing ? " is-finishing" : ""}${isDone ? " is-done" : ""}`}
       role="status"
       aria-live="polite"
     >
-      <img
-        src={imageSrc}
-        alt="Image de chargement du combat"
-        className="chapter-loading-screen__image"
-        width={600}
-        height={300}
-        loading="eager"
-        decoding="async"
-      />
+      <div className="chapter-loading-screen__stage">
+        <img
+          src={imageSrc}
+          alt="Image de chargement du combat"
+          className="chapter-loading-screen__image"
+          width={600}
+          height={300}
+          loading="eager"
+          decoding="async"
+        />
+        <p className="chapter-loading-screen__announce" aria-hidden={!isDone}>
+          QUE LE <span className="chapter-loading-screen__announce-word">COMBAT</span> COMMENCE&nbsp;!
+        </p>
+      </div>
 
       <div className="chapter-loading-screen__progress">
         <div

@@ -13,14 +13,78 @@
   font-family: "Oswald", sans-serif;
 }
 
+.chapter-loading-screen__stage {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: min(600px, 85vw);
+  height: 45vh;
+}
+
 .chapter-loading-screen__image {
+  grid-area: 1 / 1;
   max-height: 45vh;
   max-width: 85vw;
   object-fit: contain;
   filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.25));
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease,
+    filter 0.4s ease;
   animation:
     load-in 1.8s cubic-bezier(0.4, 0, 0.2, 1) forwards,
     float 3.5s ease-in-out 1.8s infinite;
+}
+
+.chapter-loading-screen__announce {
+  grid-area: 1 / 1;
+  margin: 0;
+  max-width: 90vw;
+  text-align: center;
+  font-family: "Oswald", sans-serif;
+  font-weight: 600;
+  font-size: clamp(1.8rem, 6vw, 3rem);
+  letter-spacing: 0.08em;
+  white-space: nowrap;
+  color: #ffffff;
+  text-shadow:
+    2px 2px 0 #000000,
+    0 0 18px rgba(0, 0, 0, 0.85);
+  opacity: 0;
+  visibility: hidden;
+  transform: translateY(12px);
+  transition:
+    opacity 0.4s ease,
+    transform 0.4s ease,
+    visibility 0s linear 0.4s;
+}
+
+.chapter-loading-screen__announce-word {
+  color: #ffcc00;
+}
+
+// À 100 % : l'image fond (opacité + zoom + flou) pendant que le texte
+// d'annonce apparaît au centre, sans saut de mise en page (même zone)
+.is-done .chapter-loading-screen__image {
+  animation: none;
+  opacity: 0;
+  transform: scale(1.05);
+  filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.25)) blur(3px);
+  pointer-events: none;
+}
+
+.is-done .chapter-loading-screen__announce {
+  opacity: 1;
+  visibility: visible;
+  transform: translateY(0);
+  transition-delay:
+    0.15s,
+    0.15s,
+    0s;
+}
+
+.is-done .chapter-loading-screen__progress {
+  opacity: 0.45;
 }
 
 // Entrée : l'image "gagne" la page en remontant + grossissant
@@ -97,6 +161,9 @@
 }
 
 @media (max-width: 600px) {
+  .chapter-loading-screen__stage {
+    height: 35vh;
+  }
   .chapter-loading-screen__image {
     max-height: 35vh;
   }
@@ -105,6 +172,10 @@
   }
   .chapter-loading-screen__percent {
     font-size: 1rem;
+  }
+  .chapter-loading-screen__announce {
+    font-size: clamp(1.3rem, 7vw, 1.9rem);
+    white-space: normal;
   }
 }
 
@@ -115,5 +186,16 @@
   .chapter-loading-screen__image,
   .is-finishing .chapter-loading-screen__image {
     animation: none;
+  }
+  .chapter-loading-screen__image,
+  .chapter-loading-screen__announce {
+    transition: opacity 0.2s ease;
+  }
+  .chapter-loading-screen__announce {
+    transform: none;
+  }
+  .is-done .chapter-loading-screen__image {
+    transform: none;
+    filter: drop-shadow(0 0 10px rgba(255, 204, 0, 0.25));
   }
 }

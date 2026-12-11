@@ -65,6 +65,18 @@
   color: #ffcc00;
 }
 
+.chapter-loading-screen__canvas {
+  grid-area: 1 / 1;
+  pointer-events: none;
+}
+
+// Dès le déclenchement, le texte DOM disparaît : les particules canvas
+// prennent le relais (rendu "désagrégation" — voir JSX)
+.is-disintegrating .chapter-loading-screen__announce {
+  visibility: hidden;
+  transition: none;
+}
+
 // À 100 % : l'image fond seule (temps 1), opacité pure sans zoom/flou
 .is-done .chapter-loading-screen__image {
   animation: none;
@@ -195,5 +207,8 @@
   }
   .is-done .chapter-loading-screen__announce {
     transition-delay: 0s, 0s;
+  }
+  .chapter-loading-screen__canvas {
+    display: none;
   }
 }

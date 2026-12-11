@@ -111,7 +111,11 @@ const ChapterLoadingScreen = ({ combatType, duration = 1800, onComplete }) => {
       <div className="chapter-loading-screen__progress">
         <div
           className="chapter-loading-screen__bar"
-          style={{ width: `${progress}%` }}
+          style={{
+            width: `${progress}%`,
+            backgroundColor: `hsl(${46 - progress * 0.46} 100% ${52 - progress * 0.07}%)`,
+            boxShadow: `0 0 12px hsl(${46 - progress * 0.46} 100% 50% / 0.6)`,
+          }}
           role="progressbar"
           aria-valuenow={progress}
           aria-valuemin={0}

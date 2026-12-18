@@ -1,3 +1,4 @@
+
 import React, { useState, useContext } from "react";
 import DiceRoll from "../DiceRoll/DiceRoll";
 import CombatEnnemis from "../CombatEnnemis/CombatEnnemis";
@@ -5,32 +6,17 @@ import CombatContext from "../../context/CombatContext";
 import CombatProvider, {
   isMotorizedType,
 } from "../../context/CombatProvider";
+
 import { playSound } from "../../utils/playSound";
+
 import "./Combat.scss";
 
-// ============================================================
-// Combat
-// ------------------------------------------------------------
-// Wrapper fin : monte <CombatProvider> qui centralise l'état
-// du combat (ennemis, ennemi actif, fin de combat), puis rend
-// <CombatInner> qui consomme le contexte.
-// API externe INCHANGÉE : { combatData, characterData,
-// setCharacterData, onEnd, onPlayerHit }.
-// ============================================================
-
-/** Libellé de la statistique endommagée selon le type de combat. */
 const getDamageTargetLabel = (motorized) =>
   motorized ? "Blindage" : "Endurance";
 
-/** Lance 2 dés (utilisé pour l'ennemi). */
 const rollTwoDice = () =>
   Math.floor(Math.random() * 6 + 1) + Math.floor(Math.random() * 6 + 1);
 
-/**
- * Calcule les scores joueur/ennemi d'un round.
- * - tir / corps-à-corps : dé du joueur + habileté (défenseur inclus)
- * - motorisé            : dé du joueur + puissance de feu du véhicule
- */
 const computeScores = (type, playerDice, enemyDice, characterData, enemy) => {
   if (isMotorizedType(type)) {
     const puissanceVehicule =
@@ -38,12 +24,13 @@ const computeScores = (type, playerDice, enemyDice, characterData, enemy) => {
       typeof characterData.interceptor.puissance_De_Feu === "number"
         ? characterData.interceptor.puissance_De_Feu
         : 0;
+
     return {
       playerVal: playerDice + puissanceVehicule,
       enemyVal: enemyDice + (enemy.puissance ?? 0),
     };
   }
-  // tir et corps-à-corps : même formule (habileté des deux côtés)
+
   return {
     playerVal: playerDice + (characterData.caractéristiques.habilete ?? 0),
     enemyVal: enemyDice + (enemy.habilete ?? 0),
@@ -71,16 +58,21 @@ const CombatInner = ({
 
   const [roundResult, setRoundResult] = useState(null);
 
-  // Sélection d'un ennemi à attaquer (via le contexte)
+  // Identifiant de l'impact pour relancer l'animation à chaque touche.
+  const [enemyHitAnimation, setEnemyHitAnimation] = useState({
+    idx: null,
+    key: 0,
+  });
+
   const handleSelect = (idx) => {
     if (enemies[idx]?.dead) return;
     selectEnemy(idx);
     setRoundResult(null);
   };
 
-  // Dégâts sur le joueur (blindage véhicule si motorisé, sinon endurance)
   const damagePlayer = (value) => {
     const updatedCharacter = JSON.parse(JSON.stringify(characterData));
+
     if (motorized) {
       if (
         updatedCharacter.interceptor &&
@@ -102,22 +94,22 @@ const CombatInner = ({
         updatedCharacter.caractéristiques.endurance - value
       );
     }
+
     setCharacterData(updatedCharacter);
 
-    // Défaite : blindage à 0 en motorisé, sinon endurance à 0.
-    // endCombat notifie le parent (onEnd) une seule fois.
     const isDefeated = motorized
       ? updatedCharacter.interceptor &&
         updatedCharacter.interceptor.blindage <= 0
       : updatedCharacter.caractéristiques.endurance <= 0;
+
     if (isDefeated) {
       endCombat("failure");
     }
   };
 
-  // Gestion du round de combat (résolution du jet de dés)
   const handleRound = (playerDice) => {
     if (enemies[activeIdx]?.dead || combatOver) return;
+
     const enemy = enemies[activeIdx];
     const enemyDice = rollTwoDice();
 
@@ -129,7 +121,6 @@ const CombatInner = ({
       enemy
     );
 
-    // Détermination du résultat du round, gestion du cas d'égalité (aucun dégât)
     const enemyDamage = modificateursCombat?.degatsAdversaire ?? 2;
     const playerDamage = modificateursCombat?.degatsJoueur ?? 2;
     const targetLabel = getDamageTargetLabel(motorized);
@@ -137,6 +128,13 @@ const CombatInner = ({
     if (playerVal > enemyVal) {
       damageEnemy(activeIdx, enemyDamage);
       playSound("/sounds/gunshot.mp3");
+
+      // Déclenche le flash rouge sur l'image de l'ennemi touché.
+      setEnemyHitAnimation((previous) => ({
+        idx: activeIdx,
+        key: previous.key + 1,
+      }));
+
       setRoundResult({
         playerVal,
         enemyVal,
@@ -148,7 +146,9 @@ const CombatInner = ({
     } else if (enemyVal > playerVal) {
       damagePlayer(playerDamage);
       playSound("/sounds/cri.mp3");
+
       if (onPlayerHit) onPlayerHit();
+
       setRoundResult({
         playerVal,
         enemyVal,
@@ -169,7 +169,6 @@ const CombatInner = ({
     }
   };
 
-  // Affichage si combat terminé (victoire/défaite, via le contexte)
   if (combatOver && combatOutcome) {
     return (
       <div className="combat-end">
@@ -185,8 +184,8 @@ const CombatInner = ({
   const canFight = enemies[activeIdx] && !enemies[activeIdx].dead;
   const enemy = enemies[activeIdx];
 
-  // Récapitulatif affiché sous les dés, dépend du type de combat
   let recapStats;
+
   if (motorized) {
     recapStats = (
       <>
@@ -224,13 +223,16 @@ const CombatInner = ({
         activeIdx={activeIdx}
         selectEnemy={handleSelect}
         highlightLostHp
+        enemyHitAnimation={enemyHitAnimation}
       />
+
       {canFight && (
         <div className="combat-actions">
           <DiceRoll
             numberOfDice={diceRoll?.numberOfDice || 2}
             onResult={handleRound}
           />
+
           {roundResult && (
             <div
               className={`combat-result combat-result--${roundResult.outcome}`}
@@ -242,24 +244,30 @@ const CombatInner = ({
                   <span className="combat-score-label">Vous</span>
                   <strong>{roundResult.playerVal}</strong>
                 </span>
+
                 <span className="combat-score-separator">/</span>
+
                 <span className="combat-score combat-score--enemy">
                   <span className="combat-score-label">Ennemi</span>
                   <strong>{roundResult.enemyVal}</strong>
                 </span>
               </div>
+
               <p className="combat-round-message">
                 <span className="combat-round-symbol" aria-hidden="true">
                   {roundResult.symbol}
                 </span>
                 {roundResult.message}
               </p>
+
               <p className="combat-round-detail">{roundResult.detail}</p>
             </div>
           )}
+
           <div className="combat-recap">{recapStats}</div>
         </div>
       )}
+
       {!canFight && (
         <div className="combat-actions">
           <p>L’ennemi est vaincu ! Sélectionnez-en un autre si possible.</p>
@@ -269,12 +277,6 @@ const CombatInner = ({
   );
 };
 
-/**
- * Combat — composant public (API inchangée).
- * Monte <CombatProvider> qui centralise l'état du combat et
- * transmet le résultat via onEnd (une seule fois, garanti par
- * le provider).
- */
 const Combat = ({
   combatData,
   characterData,

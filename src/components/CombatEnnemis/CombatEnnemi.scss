@@ -190,17 +190,30 @@
   }
 }
 
-// Flash blanc de l'illustration lors d'un impact.
+// Flash rouge sang et légère secousse lors d'un impact.
 @keyframes enemy-hit-flash {
   0% {
     filter: brightness(1);
+    transform: translateX(0);
   }
 
-  50% {
-    filter: brightness(1.8);
+  20% {
+    filter: brightness(1.3) sepia(1) saturate(5) hue-rotate(320deg);
+    transform: translateX(-3px);
+  }
+
+  40% {
+    filter: brightness(0.8) sepia(1) saturate(7) hue-rotate(320deg);
+    transform: translateX(3px);
+  }
+
+  60% {
+    filter: brightness(1.2) sepia(1) saturate(5) hue-rotate(320deg);
+    transform: translateX(-2px);
   }
 
   100% {
     filter: brightness(1);
+    transform: translateX(0);
   }
 }
